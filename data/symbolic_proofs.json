@@ -1,0 +1,418 @@
+{
+  "schema": "pc2007-symbolic/1",
+  "sympy_version": "1.14.0",
+  "num_checks": 80,
+  "all_zero_residual": true,
+  "closed_forms": {
+    "P_tag_inf": "f*g/((f + s)*(g + s))",
+    "Phi_H_inf": "f*g/(s*(f + g + s))",
+    "Phi_L_inf": "l*(f + s)/(s*(f + g + s))",
+    "mean_k_ge1_inf": "(f + s)*(g + s)/(s*(f + g + s))",
+    "T_H_inf": "g/(s*(f + g + s))",
+    "var_K_inf": "f*g*(f*g + s*(f + g + s))/(s**2*(f + g + s)**2)",
+    "k_max_neutron_budget": "log(Z0/(Ap*Ye))/log(2)",
+    "chain_elasticity": "kappa*(-lf1*(kappa*lf2 + lb2)*(kappa*lf3 + lb3) - lf2*(kappa*lf1 + lb1)*(kappa*lf3 + lb3) - lf3*(kappa*lf1 + lb1)*(kappa*lf2 + lb2))/((kappa*lf1 + lb1)*(kappa*lf2 + lb2)*(kappa*lf3 + lb3))"
+  },
+  "checks": [
+    {
+      "name": "T1_Q8_colsum_0",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_Q8_colsum_1",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_Q8_colsum_2",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_Q8_colsum_3",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_Q8_colsum_4",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_Q8_colsum_5",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_Q8_colsum_6",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_Q8_colsum_7",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_lumping_0_0",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_lumping_0_1",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_lumping_0_2",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_lumping_0_3",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_lumping_0_4",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_lumping_0_5",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_lumping_0_6",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_lumping_0_7",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_lumping_1_0",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_lumping_1_1",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_lumping_1_2",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_lumping_1_3",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_lumping_1_4",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_lumping_1_5",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_lumping_1_6",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_lumping_1_7",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_lumping_2_0",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_lumping_2_1",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_lumping_2_2",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_lumping_2_3",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_lumping_2_4",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_lumping_2_5",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_lumping_2_6",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_lumping_2_7",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_lumping_3_0",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_lumping_3_1",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_lumping_3_2",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_lumping_3_3",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_lumping_3_4",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_lumping_3_5",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_lumping_3_6",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_lumping_3_7",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_PhiH_inf_exact",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_PhiL_inf_exact",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_PhiH_indep_of_l",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_absorb_mass_eq_1",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_TH_exact",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_det_negQ3_exact",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_Ptag_inf_exact",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_Ptag_indep_of_l",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_unt_plus_tag_eq_1",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_PGF_at_1",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_PGF_at_0",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_PGF_mean_eq_PhiH",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_mean_k_ge1_geom",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_repeat_flux_identity",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_var_K_geom",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_lim_f_Ptag",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_lim_f_PhiH",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_lim_f_mean_k",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_lim_f_TH_zero",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_lim_f_fTH_finite",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_legacy_mL_err_Odt2",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_legacy_mH_err_Odt2",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T1_legacy_v_series",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T2_baryon_fission",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T2_charge_fission",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T2_net_n_per_doubling_eq_Ap",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T2_net_n_indep_nun",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T2_net_n_indep_A1",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T2_baryon_after_k_eq_1",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T2_kmax_exhausts_Yn",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T3_Gram_det",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T3_VIF_H",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T3_PF_scale_invar_0",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T3_PF_scale_invar_1",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T3_PF_scale_invar_2",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T3_PF_X0_ratio",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T3_chain_elasticity",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T3_Arrhenius_sensitivity",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T3_linear_ONOFF_eq_tagged",
+      "residual": "0",
+      "zero": true
+    },
+    {
+      "name": "T3_nonlinear_ONOFF_bias_coeff",
+      "residual": "0",
+      "zero": true
+    }
+  ]
+}

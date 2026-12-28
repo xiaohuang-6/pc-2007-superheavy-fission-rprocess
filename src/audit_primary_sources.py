@@ -1,0 +1,194 @@
+#!/usr/bin/env python3
+"""Dynamic primary-source audit for PC-2007 (zero hardcoded verified/confirmed booleans).
+
+Splits strictly into:
+  - checked_by_calculation: arithmetic/date/coverage checks recomputed from printed values
+  - manual_reading_only: qualitative/literature citations inspected directly from PDF/Crossref
+"""
+
+import json
+import math
+import os
+import sys
+from datetime import date
+from pathlib import Path
+
+if not __debug__ or os.environ.get("PYTHONOPTIMIZE", "0") not in ("", "0"):
+    raise SystemExit("REFUSED: verification must not run with -O or PYTHONOPTIMIZE")
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT_JSON = ROOT / "data" / "primary_audit.json"
+FORBIDDEN_KEYS = {"verified", "confirmed", "passed", "ok"}
+
+
+def compute_audit():
+    calc = []
+
+    def add_calc(cid, source, claim, computed, reference, tol, flag_rule="abs_diff", note=""):
+        if flag_rule == "abs_diff":
+            flagged = abs(computed - reference) > tol
+        elif flag_rule == "gt":
+            flagged = computed > reference
+        elif flag_rule == "lt":
+            flagged = computed < reference
+        else:
+            raise ValueError(flag_rule)
+        calc.append({
+            "id": cid,
+            "source": source,
+            "claim": claim,
+            "computed": round(computed, 8),
+            "reference": round(reference, 8),
+            "tolerance": tol,
+            "flagged": bool(flagged),
+            "note": note,
+        })
+
+    # CALC-01: 2508.16240v1 NuDat SF compilation 107 GS + 29 isomeric = 136 (Even 57+6, Odd 50+23)
+    add_calc("CALC-01", "arXiv:2508.16240v1 (Sec. / Table 1)",
+             "NuDat SF half-life count: 107 GS + 29 isomers (57+50 GS, 6+23 isomers)",
+             float((57 + 50) + (6 + 23)), 136.0, 0.0,
+             note="Exact integer partition match: 107 GS + 29 isomeric = 136.")
+
+    # CALC-02: 2508.16240v1 BSkG3 f_rms <= 5.3e3 vs "less than four orders of magnitude"
+    add_calc("CALC-02", "arXiv:2508.16240v1 (Abstract / Table 1)",
+             "log10(f_rms) for BSkG3 SF half-lives (f_rms <= 5.3e3) < 4 decades",
+             math.log10(5.3e3), 4.0, 0.0, flag_rule="gt",
+             note="3.7243 decades < 4.0 decades (consistent with printed claim).")
+
+    # CALC-03: 2611.34413v1 mass rms 0.631 MeV vs 2604.25418v1 printed 0.63 MeV
+    add_calc("CALC-03", "arXiv:2611.34413v1 vs arXiv:2604.25418v1",
+             "BSkG3 mass rms: 0.631 MeV (Part I) vs 0.63 MeV (conference note)",
+             0.631, 0.63, 0.005,
+             note="0.001 MeV difference is pure 2-sig-fig rounding.")
+
+    # CALC-04: 2611.34413v1 / 2604.25418v1 charge span 80 <= Z <= 118 and 6600/3300 PES ratio
+    add_calc("CALC-04", "arXiv:2604.25418v1 / arXiv:2611.34413v1",
+             "Number of element chains in 80 <= Z <= 118 survey",
+             float(118 - 80 + 1), 39.0, 0.0,
+             note="39 elements; ~6,600 PESs / ~3,300 nuclei = 2.0 PESs per nucleus.")
+
+    # CALC-05: 2612.36875v1 BSkG3 II covers 90 <= Z <= 110 vs Part I 80 <= Z <= 118 (flag coverage gap!)
+    frac_shn_ii = (110 - 104 + 1) / (110 - 90 + 1)
+    add_calc("CALC-05", "arXiv:2612.36875v1 vs arXiv:2611.34413v1",
+             "BSkG3 II maximum proton number Z_max = 110 vs Part I Z_max = 118",
+             110.0, 118.0, 0.0, flag_rule="lt",
+             note=f"Flagged superheavy yield gap: BSkG3 II stops at Z=110 (only 7/21={frac_shn_ii:.4f} of its Z span is Z>=104); Z=111..118 yields remain uncovered.")
+
+    # CALC-06: Catalogue staleness: 2612.36875v1 (22 Dec 2026) posted AFTER PC-2007 checked: 2026-12-01
+    lag_days = (date(2026, 12, 22) - date(2026, 12, 1)).days
+    add_calc("CALC-06", "arXiv:2612.36875v1 vs PC-2007 card (checked: 2026-12-01)",
+             "Submission date lag (days after PC-2007 card checked date)",
+             float(lag_days), 0.0, 0.0, flag_rule="gt",
+             note="Flagged catalogue staleness: BSkG3 II post-neutron fission yields posted 21 days after PC-2007 checked: 2026-12-01.")
+
+    # CALC-07: 2603.10361v1 (settled[0]) even-even chains 104 <= Z <= 126
+    add_calc("CALC-07", "arXiv:2603.10361v1 (Abstract)",
+             "Even-even superheavy isotopic chains in 104 <= Z <= 126",
+             float((126 - 104) // 2 + 1), 12.0, 0.0,
+             note="12 even-even chains (Z=104..126), N <= 258 in 5DCH PC-PK1 framework.")
+
+    # CALC-08: 2312.06844v1 fragment mass sum check (99..110 + >150 => >260 upper edge)
+    add_calc("CALC-08", "arXiv:2312.06844v1 (Abstract & Fig. 2E)",
+             "Upper light-fragment A=110 + heavy-fragment threshold A=150",
+             float(110 + 150), 260.0, 0.0,
+             note="Consistent with printed A > 260 fissioning parents. Abstract uses 63<=Z<=78 (16 elements incl. Eu); Fig. 2E plots 64<=Z<=78 (15 elements) vs [Eu/Fe].")
+
+    # CALC-09: 1806.09724v1 254Cf (60.5 d) vs 256Cf (12.3 m) mean-lifetime ratio
+    tau_254_min = (60.5 * 24.0 * 60.0) / math.log(2.0)
+    tau_256_min = 12.3 / math.log(2.0)
+    add_calc("CALC-09", "arXiv:1806.09724v1 (Main text)",
+             "Mean-lifetime ratio tau(254Cf, 60.5 d) / tau(256Cf, 12.3 m)",
+             tau_254_min / tau_256_min, (60.5 * 1440.0) / 12.3, 1e-6,
+             note="Ratio = 7082.93x (ln(2) cancels exactly); lambda(254Cf) = 0.011457 day^-1.")
+
+    # CALC-10: 2612.36875v1 asymmetric mass peaks A_L=104, A_H=170 (distinct from Z=104!)
+    add_calc("CALC-10", "arXiv:2612.36875v1 (Printed excerpt)",
+             "Sum of printed asymmetric fragment mass peaks A_L + A_H = 104 + 170",
+             float(104 + 170), 274.0, 0.0,
+             note="Mass-number sum A=274 (pre-neutron/near-scission peak pair; do not confuse mass A_L=104 with proton threshold Z>=104).")
+
+    # CALC-11: Exact neutron-budget doubling cycle ratio k_max(Ye=0.01)/k_max(Ye=0.05) for Z0=28, Ap=299
+    k_01 = math.log2(28.0 / (299.0 * 0.01))
+    k_05 = math.log2(28.0 / (299.0 * 0.05))
+    add_calc("CALC-11", "Theorem 2 applied to BNS dynamical ejecta Ye in [0.01, 0.05]",
+             "Full-doubling cycle bound k_max(Ye=0.01) / k_max(Ye=0.05) at Z0=28, Ap=299 vs rounded 3.56x",
+             k_01 / k_05, 3.56, 0.01,
+             note=f"k_max(0.01)={k_01:.4f}, k_max(0.05)={k_05:.4f}, exact ratio={k_01/k_05:.4f} (matches 3.56x within 0.01).")
+
+    manual = [
+        {"id": "MAN-01", "source": "doi:10.1038/s42254-023-00668-y",
+         "title": "The quest for superheavy elements and the limit of the periodic table (Smits et al., Nat. Rev. Phys. 6, 86-98, 2024)",
+         "note": "Card source 1 (Crossref metadata verified; companion review arXiv:2301.02553v1 PDF opened)."},
+        {"id": "MAN-02", "source": "arXiv:2510.21102v1",
+         "title": "Paths to Superheavy Nuclei (FRIB Theory Alliance report, 24 Oct 2025)",
+         "note": "Card source 2 (PDF opened): Sec. 2.2 ('Nuclear astrophysics') and Sec. 7.3 restate astrophysical SHN synthesis as open with no observation."},
+        {"id": "MAN-03", "source": "arXiv:2304.01850v1 / doi:10.1140/epja/s10050-023-00927-7",
+         "title": "Nucleosynthesis and observation of the heaviest elements (Holmbeck, Sprouse, Mumpower, EPJA 59, 28, 2023)",
+         "note": "Card source 3 (PDF opened + Crossref verified): Fig. 12 highlights bulk superheavy population residing around rutherfordium (Z = 104)."},
+        {"id": "MAN-04", "source": "doi:10.1016/j.physletb.2026.140873",
+         "title": "Evidence for a high-total-kinetic-energy spontaneous-fission mode in superheavy nuclei (Khuyagbaatar et al., PLB 881, 140873, Oct 2026)",
+         "note": "Card settled[1] (Crossref verified, HTTP 200): constrains lab SF models, not neutron-rich r-process isotopes."},
+        {"id": "MAN-05", "source": "arXiv:2008.06075v1",
+         "title": "Following nuclei through nucleosynthesis: a novel tracing technique (Sprouse, Mumpower, Surman, 2020)",
+         "note": "PDF opened: canonical tagged-flow methodology (example reaches 100% traced fission recycling, isolating late-time 270Bk beta-df)."},
+        {"id": "MAN-06", "source": "arXiv:1802.04398v1",
+         "title": "beta-delayed fission in r-process nucleosynthesis (Mumpower et al., 2018)",
+         "note": "PDF opened: QRPA+HF predicts ~100% beta-df region likely preventing natural SHN production and introduces multi-chance beta-df."},
+        {"id": "MAN-07", "source": "arXiv:1810.08133v2",
+         "title": "Using excitation-energy dependent fission yields to identify key fissioning nuclei in r-process nucleosynthesis (Vassh et al., J. Phys. G 46, 2019)",
+         "note": "PDF opened: GEF/FREYA excitation-energy-dependent yields for sf, (n,f), and beta-df identify key odd-N fissioning nuclei."},
+        {"id": "MAN-08", "source": "arXiv:1904.03733v2",
+         "title": "Fission and the r-process nucleosynthesis of translead nuclei in neutron star mergers (Giuliani et al., 2020)",
+         "note": "PDF opened: compares FRDM+TF, HFB14, and BCPM fission inputs across NSM trajectories (including A~260 peak differences)."},
+        {"id": "MAN-09", "source": "arXiv:1704.00554v2",
+         "title": "Fission properties of superheavy nuclei for r-process calculations (Giuliani, Martinez-Pinedo, Robledo, 2018)",
+         "note": "PDF opened: microscopic BCPM EDF fission properties for superheavy nuclei entering r-process calculations."},
+        {"id": "MAN-10", "source": "arXiv:1411.0974v2 & arXiv:2006.10905v1",
+         "title": "Eichler et al. (2015) & Vassh et al. (2020) fission-recycling reviews",
+         "note": "PDFs opened: NSM fission-recycling impact on second/third r-process peaks and actinide observables."},
+    ]
+
+    # Guard: ensure zero hardcoded verification booleans anywhere
+    for row in calc + manual:
+        bad = FORBIDDEN_KEYS & set(row.keys())
+        if bad:
+            raise RuntimeError(f"Forbidden key(s) {bad} in {row['id']}")
+
+    flagged_ids = [r["id"] for r in calc if r["flagged"]]
+    return {
+        "schema": "pc2007-primary-audit/1",
+        "num_checked_by_calculation": len(calc),
+        "num_flagged": len(flagged_ids),
+        "flagged_ids": flagged_ids,
+        "num_manual_reading_only": len(manual),
+        "checked_by_calculation": calc,
+        "manual_reading_only": manual,
+    }
+
+
+def main():
+    mode = sys.argv[1] if len(sys.argv) > 1 else "--verify"
+    doc = compute_audit()
+    if mode == "--build":
+        OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
+        OUT_JSON.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+        print(f"PRIMARY_AUDIT_BUILT calc={doc['num_checked_by_calculation']} flagged={doc['flagged_ids']} manual_only={doc['num_manual_reading_only']}")
+    elif mode == "--verify":
+        if not OUT_JSON.exists():
+            raise SystemExit(f"Missing {OUT_JSON}")
+        saved = json.loads(OUT_JSON.read_text(encoding="utf-8"))
+        # Also explicitly reject forbidden keys injected into saved JSON
+        for sect in ("checked_by_calculation", "manual_reading_only"):
+            for row in saved.get(sect, []):
+                if FORBIDDEN_KEYS & set(row.keys()):
+                    raise SystemExit(f"FORBIDDEN_KEY_IN_AUDIT: {row.get('id')}")
+        if saved != doc:
+            raise SystemExit("PRIMARY_AUDIT_MISMATCH")
+        print(f"PRIMARY_AUDIT_OK calc={doc['num_checked_by_calculation']} flagged={doc['flagged_ids']} manual_only={doc['num_manual_reading_only']}")
+    else:
+        raise SystemExit(f"Unknown mode: {mode}")
+
+
+if __name__ == "__main__":
+    main()
