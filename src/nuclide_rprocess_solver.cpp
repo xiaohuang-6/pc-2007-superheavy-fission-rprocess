@@ -72,6 +72,7 @@ struct ReaclibFit {
     int target = -1;
     int daughter = -1;
     std::array<double, 7> a{};
+    bool is_rev = false;
 };
 
 struct BetaEntry {
@@ -129,7 +130,7 @@ struct NuclearDB {
     // Ground-state decays (constant in T)
     std::vector<double> ad_gs_lam;        // alpha decay rate [s^-1]
     std::vector<int> ad_gs_dau;           // alpha daughter species idx (-1 if absent)
-    std::vector<double> exp_bm_lam;       // experimental REACLIB beta- rate [s^-1]
+    std::vector<std::array<double, 3>> exp_bm_lam_xn;  // experimental REACLIB beta- 0n/1n/2n rates [s^-1]
     std::vector<BetaEntry> beta_moeller;
     std::vector<BetaEntry> beta_marketin;
     std::vector<std::array<double, 10>> bdf_mp22;
@@ -431,7 +432,7 @@ NuclearDB load_db(const std::string& inp_dir, const std::string& reaclib_plain, 
 
     db.ad_gs_lam.assign(NS, 0.0);
     db.ad_gs_dau.assign(NS, -1);
-    db.exp_bm_lam.assign(NS, 0.0);
+    db.exp_bm_lam_xn.assign(NS, {});
     db.beta_moeller.assign(NS, {});
     db.beta_marketin.assign(NS, {});
     db.bdf_mp22.assign(NS, {});
@@ -447,27 +448,32 @@ NuclearDB load_db(const std::string& inp_dir, const std::string& reaclib_plain, 
         while (std::getline(fh, line)) {
             if (line.empty() || line[0] == '#') continue;
             auto t = split_ws(line);
-            require_ok(t.size() == 12, "bad reaclib row");
+            require_ok(t.size() == 13, "bad reaclib row");
             const std::string& type = t[0];
             const std::string& par = t[1];
             const std::string& dau = t[2];
             const std::string& src = t[3];
+            const bool is_rev = (std::stoi(t[4]) != 0);
             auto ip = db.by_name.find(par);
             auto id = db.by_name.find(dau);
             if (ip == db.by_name.end() || id == db.by_name.end()) continue;
             std::array<double, 7> a{};
-            for (int k = 0; k < 7; ++k) a[k] = std::stod(t[5 + k]);
+            for (int k = 0; k < 7; ++k) a[k] = std::stod(t[6 + k]);
             if (type == "ng") {
-                db.ng_fits.push_back({ip->second, id->second, a});
+                db.ng_fits.push_back({ip->second, id->second, a, is_rev});
             } else if (type == "gn") {
-                db.gn_fits.push_back({ip->second, id->second, a});
+                db.gn_fits.push_back({ip->second, id->second, a, is_rev});
             } else if (type == "nd") {
                 db.lam_n_decay = std::exp(a[0]);
             } else if (type == "bm") {
-                db.exp_bm_lam[ip->second] += std::exp(a[0]);
+                db.exp_bm_lam_xn[ip->second][0] += std::exp(a[0]);
+            } else if (type == "b1n") {
+                db.exp_bm_lam_xn[ip->second][1] += std::exp(a[0]);
+            } else if (type == "b2n") {
+                db.exp_bm_lam_xn[ip->second][2] += std::exp(a[0]);
             } else if (type == "ad") {
-                if (src == "rath" || src == "ths8r" || src == "fkthr" || src == "rpsmr" || src == "il10r") {
-                    db.ad_t_fits.push_back({ip->second, id->second, a});
+                if (is_rev || src == "rath" || src == "ths8r" || src == "fkthr" || src == "rpsmr" || src == "il10r") {
+                    db.ad_t_fits.push_back({ip->second, id->second, a, is_rev});
                 } else {
                     // Experimental ground-state alpha decay (wc12s, wc17s, wc12w, cf88n, li12r)
                     db.ad_gs_lam[ip->second] += std::exp(a[0]);
@@ -526,12 +532,16 @@ NuclearDB load_db(const std::string& inp_dir, const std::string& reaclib_plain, 
             }
             vec[it->second] = be;
         }
-        // Overlay experimental REACLIB weak rates (preserving theoretical P_xn only? No, clean exp override)
+        // Overlay experimental REACLIB weak rates including ALL beta-delayed neutron branches (0n, 1n, 2n)!
         for (int i = 0; i < NS; ++i) {
-            if (db.exp_bm_lam[i] > 0.0) {
+            const auto& lx = db.exp_bm_lam_xn[i];
+            const double ltot = lx[0] + lx[1] + lx[2];
+            if (ltot > 0.0) {
                 BetaEntry be;
-                be.lam = db.exp_bm_lam[i];
-                be.pn[0] = 1.0;
+                be.lam = ltot;
+                be.pn[0] = lx[0] / ltot;
+                be.pn[1] = lx[1] / ltot;
+                be.pn[2] = lx[2] / ltot;
                 be.has_exp = true;
                 vec[i] = be;
             }
@@ -565,7 +575,7 @@ NuclearDB load_db(const std::string& inp_dir, const std::string& reaclib_plain, 
             if (it == db.by_name.end()) continue;
             std::array<double, 7> a{};
             for (int k = 0; k < 7; ++k) a[k] = std::stod(t[2 + k]);
-            db.nf_fits.push_back({it->second, -1, a});
+            db.nf_fits.push_back({it->second, -1, a, false});
         }
     }
     {
@@ -580,7 +590,7 @@ NuclearDB load_db(const std::string& inp_dir, const std::string& reaclib_plain, 
             std::array<double, 7> a{};
             for (int k = 0; k < 7; ++k) a[k] = std::stod(t[2 + k]);
             int fi = static_cast<int>(db.sf_fits.size());
-            db.sf_fits.push_back({it->second, -1, a});
+            db.sf_fits.push_back({it->second, -1, a, false});
             db.sf_idx_by_sp[it->second] = fi;
         }
     }
@@ -916,6 +926,8 @@ void eval_T_rho_rates(const NuclearDB& db, const RunConfig& cfg, double T9, doub
     std::fill(asd.r_sf.begin(), asd.r_sf.end(), 0.0);
     std::fill(asd.r_ad_t.begin(), asd.r_ad_t.end(), 0.0);
 
+    const double pf_n = db.partition_fn(db.idx_n, T9);
+    const double pf_he4 = db.partition_fn(db.idx_he4, T9);
     for (const auto& f : db.ng_fits) {
         if (db.sp[f.target].Z < 15) continue;
         asd.r_ng_per_Yn[f.target] += rho * eval_reaclib(f.a, T9);
@@ -923,13 +935,27 @@ void eval_T_rho_rates(const NuclearDB& db, const RunConfig& cfg, double T9, doub
     }
     for (const auto& f : db.gn_fits) {
         if (db.sp[f.target].Z < 15) continue;
-        asd.r_gn[f.target] += eval_reaclib(f.a, T9);
+        double r = eval_reaclib(f.a, T9);
+        // Detailed-balance partition-function ratio for REACLIB reverse (gamma,n) rates (WinNet convention):
+        //   lambda_rev *= G_n(T9) * G_daughter(T9) / G_parent(T9)
+        if (f.is_rev) {
+            const double pf_rat = (pf_n * db.partition_fn(f.daughter, T9)) / std::max(1.0, db.partition_fn(f.target, T9));
+            r = std::min(kRateCap, r * pf_rat);
+        }
+        asd.r_gn[f.target] += r;
         asd.d_gn[f.target] = f.daughter;
     }
     if (T9 >= 0.4) {
         for (const auto& f : db.ad_t_fits) {
             if (db.sp[f.target].Z < 15) continue;
-            asd.r_ad_t[f.target] += eval_reaclib(f.a, T9);
+            double r = eval_reaclib(f.a, T9);
+            // Detailed-balance partition-function ratio for REACLIB reverse (gamma,alpha) rates:
+            //   lambda_rev *= G_he4(T9) * G_daughter(T9) / G_parent(T9)
+            if (f.is_rev) {
+                const double pf_rat = (pf_he4 * db.partition_fn(f.daughter, T9)) / std::max(1.0, db.partition_fn(f.target, T9));
+                r = std::min(kRateCap, r * pf_rat);
+            }
+            asd.r_ad_t[f.target] += r;
             asd.d_ad_t[f.target] = f.daughter;
         }
     }

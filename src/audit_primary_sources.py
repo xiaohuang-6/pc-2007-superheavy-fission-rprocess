@@ -180,6 +180,39 @@ def compute_audit():
              float(zmax_pa05), 103.0, 0.0, flag_rule="lt",
              note=f"Flagged input-table boundary: pa05 stops at Z={zmax_pa05} (zero Zp>=104 beta-df entries vs 387 in mp22).")
 
+    # CALC-16..18: Dynamic verification of restored REACLIB experimental beta-delayed neutron branches
+    import gzip
+    exp_lams = {}
+    b1n_cnt = 0
+    b2n_cnt = 0
+    b1n_parents = set()
+    with gzip.open(inp / "reaclib_ng_gn_weak.tsv.gz", "rt", encoding="utf-8") as fh:
+        for line in fh:
+            if line.startswith("#") or not line.strip():
+                continue
+            t = line.split()
+            if t[0] in ("bm", "b1n", "b2n"):
+                exp_lams[t[1]] = exp_lams.get(t[1], 0.0) + math.exp(float(t[6]))
+                if t[0] == "b1n":
+                    b1n_cnt += 1
+                    b1n_parents.add(t[1])
+                elif t[0] == "b2n":
+                    b2n_cnt += 1
+    t12_in133 = math.log(2.0) / exp_lams["in133"]
+    t12_as85 = math.log(2.0) / exp_lams["as85"]
+    add_calc("CALC-16", "JINA REACLIB Reaclib_18_9_20 (wc12w, 0n+1n branches)",
+             "Total half-life T1/2(133In) with beta-delayed neutron branch restored [s]",
+             t12_in133, 0.165, 0.002,
+             note=f"T1/2(133In)={t12_in133:.4f} s (was 1.10 s when b1n was dropped).")
+    add_calc("CALC-17", "JINA REACLIB Reaclib_18_9_20 (wc12w, 0n+1n branches)",
+             "Total half-life T1/2(85As) with beta-delayed neutron branch restored [s]",
+             t12_as85, 2.020, 0.01,
+             note=f"T1/2(85As)={t12_as85:.4f} s (was 4.98 s when b1n was dropped).")
+    add_calc("CALC-18", "JINA REACLIB Reaclib_18_9_20 (wc12w/wc17w/wc07w, Z>=15)",
+             "Number of nuclides with restored experimental beta-1n branches (+ 2 beta-2n branches)",
+             float(len(b1n_parents)), 174.0, 0.0,
+             note=f"Exact count: {b1n_cnt} b1n entries ({len(b1n_parents)} unique parents) + {b2n_cnt} b2n entries (98Rb, 100Rb).")
+
     manual = [
         {"id": "MAN-01", "source": "doi:10.1038/s42254-023-00668-y",
          "title": "The quest for superheavy elements and the limit of the periodic table (Smits et al., Nat. Rev. Phys. 6, 86-98, 2024)",
@@ -229,6 +262,9 @@ def compute_audit():
         {"id": "MAN-16", "source": "doi:10.1111/j.1365-2966.2012.21859.x, doi:10.1093/mnras/stw2156, doi:10.1103/PhysRevD.96.124005",
          "title": "Korobkin/Rosswog (2012), Wu et al. (2016), and Bovard et al. (2017) BNSM trajectories",
          "note": "Four published merger-ejecta thermodynamic trajectories (cold tidal, BH-torus disk wind, GRHD dyn)."},
+        {"id": "MAN-17", "source": "arXiv:2304.02125 / doi:10.3847/2041-8213/acd9cb",
+         "title": "Holmbeck, Barnes, Lund, Sprouse, McLaughlin & Mumpower (2023), Superheavy Elements in Kilonovae, ApJL 951, L13",
+         "note": "PDF opened (v2) + Crossref verified: compares FRDM2012+FRLDM2015, DZ+KTUY, and HFB (version 27)+HFB barriers (Goriely et al. 2007); reports >3 orders of magnitude variation in Z>=104 mass fractions (1.6e-5 vs 3.0e-2 at 7.5 h) arising solely from nuclear mass/barrier models under identical astrophysical conditions."},
     ]
 
     # Guard: ensure zero hardcoded verification booleans anywhere

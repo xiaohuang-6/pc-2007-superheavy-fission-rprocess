@@ -9,7 +9,7 @@ CPP17_NUCLIDE_RUN0_REPLAY_EXACT=YES
 SYMBOLIC_PROOFS_OK checks=80/80 all_zero_residual=True
 ARB_CERT_OK dps=80 arb=50 res_err=3.10e-09 steady_ex=2.78e-15 baryon=1.11e-14 charge=7.11e-14
 LEGACY_AUDIT_OK rows=2048 replays=4/4 max_split_rel=1.3975e-02 crn_paired=False
-PRIMARY_AUDIT_OK calc=15 flagged=['CALC-05', 'CALC-06', 'CALC-14', 'CALC-15'] manual_only=16
+PRIMARY_AUDIT_OK calc=18 flagged=['CALC-05', 'CALC-06', 'CALC-14', 'CALC-15'] manual_only=17
 TAMPER_TESTS_REJECTED=30/30
 LEAK_HITS=0
 PYC_COUNT_AFTER=0

@@ -11,12 +11,12 @@
       "sha256": "e8d4d3c5b7af124df8137456ab7f5e1802a036cdbfdf7e500a4b42c4247d155a"
     },
     "README.md": {
-      "bytes": 5063,
-      "sha256": "98cba3c638beb948244568daebd4a80c9af6193be69bf6b1708c087e6ece1e5c"
+      "bytes": 5823,
+      "sha256": "e99e36ee68bbb60c896229fe21320b359d8ae39a705737c04f9781040c0b527e"
     },
     "data/arb_certified.json": {
-      "bytes": 26135,
-      "sha256": "cd1da51f8c474e77943754e629a9268825c2f368d9887efc9672e0e847baf87a"
+      "bytes": 26147,
+      "sha256": "12f942b988d151ee2c51214e4d13e57ddcdea397a7b9daee38e4696b33390c71"
     },
     "data/cpp_results.json": {
       "bytes": 114272,
@@ -27,8 +27,8 @@
       "sha256": "54359b618138f878afa921c9fe5cfe6e96509af86a38c44f836b2d49a3985efd"
     },
     "data/nuclear_inputs/README.md": {
-      "bytes": 4222,
-      "sha256": "42f555674e9aeb5ac523d20bad900aca78bb8f635b9da56f7b376e38e0cdd7cb"
+      "bytes": 5148,
+      "sha256": "86b66f5e3568355179b4808e29229a562893abadf1cbced439ecf8650d738921"
     },
     "data/nuclear_inputs/alpha_dr2005.tsv": {
       "bytes": 34172,
@@ -67,12 +67,12 @@
       "sha256": "7935a7882b715af3789e1d3cbc25592007c7991ae9d054271831bb8fc1042a9e"
     },
     "data/nuclear_inputs/reaclib_ng_gn_weak.tsv.gz": {
-      "bytes": 712828,
-      "sha256": "cbb9397be518e7c9e9fbb23d64fc4130a6579b31e61d652cb4bc19346ef40559"
+      "bytes": 719702,
+      "sha256": "ab76613be63bf37fd863faecf875f7b519459b70defe7e60a53e5f17fed5b3f2"
     },
     "data/nuclear_inputs/species.tsv": {
-      "bytes": 1117944,
-      "sha256": "78208db068a803c58f41eb224acab4b72ac5f66fa187152c0143004eb291c433"
+      "bytes": 1117941,
+      "sha256": "2aaccf2426bb63c9dd4c14f67e7b06b0cbbca604ca49f2deab998ab26095b4b5"
     },
     "data/nuclear_inputs/traj_bovard2017_492.dat": {
       "bytes": 12141,
@@ -91,24 +91,24 @@
       "sha256": "88351d807dc1b2498d7dabad50c85825b09ee5ba3bae06dd0f72cbba1679d1e0"
     },
     "data/nuclide_results.json": {
-      "bytes": 281809,
-      "sha256": "980aa813f9b4a00603e7075765a6ea892ea32f07abfbf06dee3e8892e87c067b"
+      "bytes": 279777,
+      "sha256": "5b40784c482ec496843834e1652bd71ee02b541c8396f459c71f43aa85b09c08"
     },
     "data/primary_audit.json": {
-      "bytes": 11558,
-      "sha256": "a6df582524ecf12af681d54f63c0273991eeb220884a14220b563c5813a9aed9"
+      "bytes": 13284,
+      "sha256": "a0c4d8db926d56f98703085acb3138b2722325d70fdd084464a5ec43c6980775"
     },
     "data/symbolic_proofs.json": {
       "bytes": 7825,
       "sha256": "45886e505c143d7dc55c6b2e4529c729c997981fb4c6ee9a34f284ec3073c5ae"
     },
     "log.md": {
-      "bytes": 7766,
-      "sha256": "09cdbf7f24a03935f0aea3d5695697fda1f9c35001cfd7b3716452469e7dc1e3"
+      "bytes": 10804,
+      "sha256": "9e386d1ba91e6d1879c5fdb29c282492631b1b567ab52f513cffb4ba060d4062"
     },
     "proof.md": {
-      "bytes": 28342,
-      "sha256": "d811a67f45a91e26e857aa59654f9a5a56347d889821a9bf2d55f414cfb9d1e6"
+      "bytes": 32721,
+      "sha256": "1431940755926239b52bfeebed9ee28e7159aa69b808caa25bddc29e0b323926"
     },
     "src/arb_certify.py": {
       "bytes": 20947,
@@ -119,8 +119,8 @@
       "sha256": "aca8e7b6d3e8c7fa9a586bd30addadecb781746db29343a811fa5c31b062c3f4"
     },
     "src/audit_primary_sources.py": {
-      "bytes": 16764,
-      "sha256": "51cb0654b908285917261561d15341c9f6690d208fce4912c3329360e523adf6"
+      "bytes": 19087,
+      "sha256": "025520bba4cc63ac35d09eeefa22c9fd9f579228abd6af38317f1f664e5f2a44"
     },
     "src/build_manifest.py": {
       "bytes": 2528,
@@ -131,12 +131,12 @@
       "sha256": "83c2a97b32e6e2e245eda23fac39ad28729d26c35b26cc70b5dde62e1aa34a08"
     },
     "src/nuclide_rprocess_solver.cpp": {
-      "bytes": 70753,
-      "sha256": "d64ac67c0ec5ff128df8c6fedf305a9a982e5b1442c06a7d189c9c17605d4a88"
+      "bytes": 72236,
+      "sha256": "889c69ca478bac478e3b20398eaf1a19c3e350ad05a58957d544a13322bae703"
     },
     "src/prepare_nuclear_inputs.py": {
-      "bytes": 13524,
-      "sha256": "ceecda66f8efa2d4c0c404a0a5771551b0bfe2e3fcc87ba27945e926bdb58371"
+      "bytes": 14183,
+      "sha256": "894eae705231cca6efc0e5458781672f78a5b4fedc184e7a58a7cf1f23cb7c6e"
     },
     "src/rprocess_fission_solver.cpp": {
       "bytes": 47910,
@@ -147,8 +147,8 @@
       "sha256": "85fefe4f6f975bdfeb6a2e4502b8087674e7dd02c62b9d5880b4f2f6aa3a2202"
     },
     "trace/events.jsonl": {
-      "bytes": 566865,
-      "sha256": "6748365d09ecd81cc3f2d8c51133f255b1d17f38b419a7f71f4a89324fbba6bd"
+      "bytes": 746460,
+      "sha256": "16b69d7cbd7df767117e48f753bbcadfc03b45b6d8b50460ff4f81993b4acc3d"
     },
     "verify.sh": {
       "bytes": 4173,

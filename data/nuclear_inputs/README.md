@@ -9,7 +9,7 @@ Copyright (c) 2023, WinNet authors. All rights reserved. Redistribution and use 
 ## Primary Nuclear-Data Citations
 
 - **`species.tsv`** — `winvne_v2.0.dat` (masses, spins, 24-point partition functions; `n`, `p`, `he4` + `15 <= Z <= 112`): Cyburt et al. (2010), *ApJS* 189, 240, `doi:10.1088/0067-0049/189/1/240` (`FRDM`/`AME11`).
-- **`reaclib_ng_gn_weak.tsv.gz`** — `Reaclib_18_9_20` (`(n,gamma)`, `(gamma,n)`, `alpha`, `n -> p`, and experimental `beta-` rates `wc12w`/`wc17w`/`wc07w` excluding `mo03w` so `beta_moeller2019` and `beta_marketin2016` can be swapped cleanly): Cyburt et al. (2010), *ApJS* 189, 240.
+- **`reaclib_ng_gn_weak.tsv.gz`** — `Reaclib_18_9_20` (`(n,gamma)`, `(gamma,n)`, `alpha`, `n -> p`, and ALL experimental `beta-` branches `wc12w`/`wc17w`/`wc07w`: `952` `bm` [0n] + `174` `b1n` [1n] + `2` `b2n` [2n], excluding `mo03w` so `beta_moeller2019` and `beta_marketin2016` can be swapped cleanly; includes `is_rev` flag column `0/1` so reverse `(gamma,n)` and `(gamma,alpha)` rates are multiplied by exact detailed-balance partition-function ratios $G_{\mathrm{prod}}/G_{\mathrm{react}}$): Cyburt et al. (2010), *ApJS* 189, 240.
 - **`beta_moeller2019.tsv`** — `beta_decay_moeller.dat` ($T_{1/2}$ and $P_{0n}\text{–}P_{10n}$): Möller, Mumpower, Kawano & Myers (2019), *ADNDT* 125, 1, `doi:10.1016/j.adt.2018.03.003`.
 - **`beta_marketin2016.tsv`** — `beta_decay_marketin.dat` ($T_{1/2}$ and $P_{0n}\text{–}P_{10n}$): Marketin, Huther & Martínez-Pinedo (2016), *Phys. Rev. C* 93, 025805, `doi:10.1103/PhysRevC.93.025805`.
 - **`alpha_dr2005.tsv`** — `alpha_decays.dat` (Viola–Seaborg parameterization): Dong & Ren (2005), *Eur. Phys. J. A* 26, 69; Reichert et al. (2023), *ApJS* 268, 66.
@@ -25,3 +25,7 @@ Copyright (c) 2023, WinNet authors. All rights reserved. Redistribution and use 
 - **`traj_rosswog2012.dat`** — `Example_NSM_dyn_ejecta_fission_rosswog/nsm_representative.dat` (cold tidal dynamical ejecta, $Y_e = 0.03488$): Korobkin et al. (2012), *MNRAS* 426, 1940 (`doi:10.1111/j.1365-2966.2012.21859.x`); Rosswog et al. (2013), *MNRAS* 430, 2585; Piran et al. (2013), *MNRAS* 430, 2121.
 - **`traj_wu2016_0052.dat`**, **`traj_wu2016_0092.dat`** — `Example_NSM_disk_wu/trajectory_0052.dat` and `trajectory_0092.dat` (BH-torus accretion-disk wind ejecta): Wu et al. (2016), *MNRAS* 463, 2323 (`doi:10.1093/mnras/stw2156`); Lippuner et al. (2017), *MNRAS* 472, 904.
 - **`traj_bovard2017_492.dat`** — `Example_NSM_dyn_ejecta_bovard/tracer_492.dat` (GRHD shock-heated dynamical ejecta): Bovard et al. (2017), *Phys. Rev. D* 96, 124005 (`doi:10.1103/PhysRevD.96.124005`).
+
+## Nuclear-Model Scope Notice
+
+The baseline mass, barrier, and primary fission-yield tables in this directory (`winvne_v2.0.dat` FRDM/AME11 masses, `frldm2015_barriers.tsv`, `fiss_mumpower2020.tsv.gz`, and `fiss_bdf_mp22.tsv`) belong to the **FRDM/FRLDM family**. Superheavy-element ($Z \geq 104$) predictions obtained from them apply strictly to FRDM/FRLDM-based inputs and do not generalize across independent mass/barrier models (e.g., DZ+KTUY or HFB), which can yield over three orders of magnitude higher $Z \geq 104$ mass fractions under identical astrophysical conditions (Holmbeck et al. 2023, *ApJL* 951, L13, `doi:10.3847/2041-8213/acd9cb`, `arXiv:2304.02125`).

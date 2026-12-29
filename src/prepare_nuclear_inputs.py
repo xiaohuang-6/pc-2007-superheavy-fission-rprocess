@@ -14,7 +14,7 @@ import tarfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "data" / "nuclear_inputs"
+OUT = Path(os.environ.get("PC2007_OUT") or str(ROOT / "data" / "nuclear_inputs"))
 PUB = Path(os.environ.get("PC2007_PUBDATA", ""))
 
 # Standard WinNet 24-point temperature grid for partition functions (GK)
@@ -82,6 +82,7 @@ def main():
     if not PUB.is_dir():
         raise SystemExit("Set PC2007_PUBDATA to staged pubdata directory")
     OUT.mkdir(parents=True, exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
     wn = PUB / "winnet"
     mp = PUB / "mumpower"
     tr = PUB / "traj"
@@ -114,10 +115,10 @@ def main():
     rl = (wn / "Reaclib_18_9_20").read_text(encoding="utf-8").splitlines()
     r_lines = [
         "# JINA REACLIB (Reaclib_18_9_20; Cyburt et al. 2010, ApJS 189, 240)",
-        "# Filtered to n,p,he4 + 15<=Z<=112: ng=(n,g), gn=(g,n), ad=(alpha), bm=(exp beta- wc12w/wc17w/wc07w), nd=(n->p)",
-        "# type parent daughter src Q_MeV a0 a1 a2 a3 a4 a5 a6",
+        "# Filtered to n,p,he4 + 15<=Z<=112: ng=(n,g), gn=(g,n), ad=(alpha), bm/b1n/b2n=(exp beta- wc12w/wc17w/wc07w), nd=(n->p)",
+        "# type parent daughter src is_rev Q_MeV a0 a1 a2 a3 a4 a5 a6",
     ]
-    counts = {"ng": 0, "gn": 0, "ad": 0, "bm": 0, "nd": 0}
+    counts = {"ng": 0, "gn": 0, "ad": 0, "bm": 0, "b1n": 0, "b2n": 0, "nd": 0}
     i = 0
     cur_ch = None
     while i < len(rl):
@@ -131,6 +132,7 @@ def main():
         l0 = rl[i]
         sp = [x for x in (l0[5 + 5 * k:10 + 5 * k].strip() for k in range(6)) if x]
         src = l0[43:48].strip()
+        is_rev = 1 if l0[48:49] == "v" else 0
         qstr = l0[52:64].strip()
         qval = float(qstr) if qstr else 0.0
         rec_type = None
@@ -141,6 +143,8 @@ def main():
         elif cur_ch == 2 and len(sp) == 3 and sp[1] == "n" and sp[0] in keep and sp[2] in keep:
             if keep[sp[2]][0] == keep[sp[0]][0] and keep[sp[2]][2] == keep[sp[0]][2] - 1:
                 rec_type, parent, daughter = "gn", sp[0], sp[2]
+            elif src in EXP_WEAK_SRCS and keep[sp[2]][0] == keep[sp[0]][0] + 1 and keep[sp[2]][2] == keep[sp[0]][2] - 1:
+                rec_type, parent, daughter = "b1n", sp[0], sp[2]
         elif cur_ch == 2 and len(sp) == 3 and sp[1] == "he4" and sp[0] in keep and sp[2] in keep:
             if keep[sp[2]][0] == keep[sp[0]][0] - 2 and keep[sp[2]][2] == keep[sp[0]][2] - 4:
                 rec_type, parent, daughter = "ad", sp[0], sp[2]
@@ -149,11 +153,14 @@ def main():
         elif cur_ch == 1 and len(sp) == 2 and src in EXP_WEAK_SRCS and sp[0] in keep and sp[1] in keep:
             if keep[sp[1]][0] == keep[sp[0]][0] + 1 and keep[sp[1]][2] == keep[sp[0]][2]:
                 rec_type, parent, daughter = "bm", sp[0], sp[1]
+        elif cur_ch == 3 and len(sp) == 4 and src in EXP_WEAK_SRCS and sp[1] == "n" and sp[2] == "n" and sp[0] in keep and sp[3] in keep:
+            if keep[sp[3]][0] == keep[sp[0]][0] + 1 and keep[sp[3]][2] == keep[sp[0]][2] - 2:
+                rec_type, parent, daughter = "b2n", sp[0], sp[3]
         if rec_type is not None:
             coeffs = parse_reaclib_coeff_line(rl[i + 1]) + parse_reaclib_coeff_line(rl[i + 2])
             if len(coeffs) == 7:
                 c_s = " ".join(f"{c:.7g}" for c in coeffs)
-                r_lines.append(f"{rec_type} {parent} {daughter} {src} {qval:.4f} {c_s}")
+                r_lines.append(f"{rec_type} {parent} {daughter} {src} {is_rev} {qval:.4f} {c_s}")
                 counts[rec_type] += 1
         i += 3
     write_gz(OUT / "reaclib_ng_gn_weak.tsv.gz", "\n".join(r_lines) + "\n")

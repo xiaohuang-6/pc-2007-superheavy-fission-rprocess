@@ -1,6 +1,6 @@
 {
   "schema": "pc2007-primary-audit/1",
-  "num_checked_by_calculation": 15,
+  "num_checked_by_calculation": 18,
   "num_flagged": 4,
   "flagged_ids": [
     "CALC-05",
@@ -8,7 +8,7 @@
     "CALC-14",
     "CALC-15"
   ],
-  "num_manual_reading_only": 16,
+  "num_manual_reading_only": 17,
   "checked_by_calculation": [
     {
       "id": "CALC-01",
@@ -159,6 +159,36 @@
       "tolerance": 0.0,
       "flagged": true,
       "note": "Flagged input-table boundary: pa05 stops at Z=100 (zero Zp>=104 beta-df entries vs 387 in mp22)."
+    },
+    {
+      "id": "CALC-16",
+      "source": "JINA REACLIB Reaclib_18_9_20 (wc12w, 0n+1n branches)",
+      "claim": "Total half-life T1/2(133In) with beta-delayed neutron branch restored [s]",
+      "computed": 0.16499971,
+      "reference": 0.165,
+      "tolerance": 0.002,
+      "flagged": false,
+      "note": "T1/2(133In)=0.1650 s (was 1.10 s when b1n was dropped)."
+    },
+    {
+      "id": "CALC-17",
+      "source": "JINA REACLIB Reaclib_18_9_20 (wc12w, 0n+1n branches)",
+      "claim": "Total half-life T1/2(85As) with beta-delayed neutron branch restored [s]",
+      "computed": 2.02000224,
+      "reference": 2.02,
+      "tolerance": 0.01,
+      "flagged": false,
+      "note": "T1/2(85As)=2.0200 s (was 4.98 s when b1n was dropped)."
+    },
+    {
+      "id": "CALC-18",
+      "source": "JINA REACLIB Reaclib_18_9_20 (wc12w/wc17w/wc07w, Z>=15)",
+      "claim": "Number of nuclides with restored experimental beta-1n branches (+ 2 beta-2n branches)",
+      "computed": 174.0,
+      "reference": 174.0,
+      "tolerance": 0.0,
+      "flagged": false,
+      "note": "Exact count: 174 b1n entries (174 unique parents) + 2 b2n entries (98Rb, 100Rb)."
     }
   ],
   "manual_reading_only": [
@@ -257,6 +287,12 @@
       "source": "doi:10.1111/j.1365-2966.2012.21859.x, doi:10.1093/mnras/stw2156, doi:10.1103/PhysRevD.96.124005",
       "title": "Korobkin/Rosswog (2012), Wu et al. (2016), and Bovard et al. (2017) BNSM trajectories",
       "note": "Four published merger-ejecta thermodynamic trajectories (cold tidal, BH-torus disk wind, GRHD dyn)."
+    },
+    {
+      "id": "MAN-17",
+      "source": "arXiv:2304.02125 / doi:10.3847/2041-8213/acd9cb",
+      "title": "Holmbeck, Barnes, Lund, Sprouse, McLaughlin & Mumpower (2023), Superheavy Elements in Kilonovae, ApJL 951, L13",
+      "note": "PDF opened (v2) + Crossref verified: compares FRDM2012+FRLDM2015, DZ+KTUY, and HFB (version 27)+HFB barriers (Goriely et al. 2007); reports >3 orders of magnitude variation in Z>=104 mass fractions (1.6e-5 vs 3.0e-2 at 7.5 h) arising solely from nuclear mass/barrier models under identical astrophysical conditions."
     }
   ]
 }
