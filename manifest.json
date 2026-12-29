@@ -1,82 +1,158 @@
 {
   "schema": "pc2007-manifest/1",
-  "file_count": 19,
+  "file_count": 38,
   "files": {
     ".gitignore": {
-      "bytes": 53,
-      "sha256": "97845d8ba60d170045c6f9000b8f749e636cdee0b90400f6f7ca7302d343c9b4"
+      "bytes": 81,
+      "sha256": "8c0171ab5f1fdb982017ba75c711370a0048a6eb393a792d7f5324f701457d26"
     },
     "LICENSE": {
       "bytes": 851,
       "sha256": "e8d4d3c5b7af124df8137456ab7f5e1802a036cdbfdf7e500a4b42c4247d155a"
     },
     "README.md": {
-      "bytes": 4468,
-      "sha256": "344f72190c1220446dc5ec7c37351de4fa88d09acb4202f07cb382fad21f7702"
+      "bytes": 5063,
+      "sha256": "98cba3c638beb948244568daebd4a80c9af6193be69bf6b1708c087e6ece1e5c"
     },
     "data/arb_certified.json": {
-      "bytes": 22331,
-      "sha256": "bf4767a9517b0244a34cdf3b85959e5b6c793b7194056054c97358c272ae9aad"
+      "bytes": 26135,
+      "sha256": "cd1da51f8c474e77943754e629a9268825c2f368d9887efc9672e0e847baf87a"
     },
     "data/cpp_results.json": {
-      "bytes": 121358,
-      "sha256": "ed31e49a0d3cdc0b16a52b4172e509e96f9ed80e477b5a0f48c729cc7a102f67"
+      "bytes": 114272,
+      "sha256": "12129e36ed5cbd6019836866479fd5924a32d383bb2781ac381d96cf254b59f5"
     },
     "data/legacy_audit.json": {
       "bytes": 6554,
       "sha256": "54359b618138f878afa921c9fe5cfe6e96509af86a38c44f836b2d49a3985efd"
     },
+    "data/nuclear_inputs/README.md": {
+      "bytes": 4222,
+      "sha256": "42f555674e9aeb5ac523d20bad900aca78bb8f635b9da56f7b376e38e0cdd7cb"
+    },
+    "data/nuclear_inputs/alpha_dr2005.tsv": {
+      "bytes": 34172,
+      "sha256": "fe52a290d2032c8d58aa9b1e708234637b719d9f9d335acdddc76d0de0417b56"
+    },
+    "data/nuclear_inputs/beta_marketin2016.tsv": {
+      "bytes": 459817,
+      "sha256": "bf5ac9120862c2b6d8cc4a80be10a919a9faba2ebd36305439e9651fec6758e8"
+    },
+    "data/nuclear_inputs/beta_moeller2019.tsv": {
+      "bytes": 480468,
+      "sha256": "850429e13224f2335d0c46502b765d07fa688d9557fb26b97bc43d04ccf6ee88"
+    },
+    "data/nuclear_inputs/fiss_bdf_mp22.tsv": {
+      "bytes": 81546,
+      "sha256": "8d0be4d2425102a87957c2c8e8553812831d21151890be038609408a2957ebac"
+    },
+    "data/nuclear_inputs/fiss_bdf_pa05.tsv": {
+      "bytes": 5402,
+      "sha256": "415975ba0d856e203db334050cc34ee9c34d74f0bd7e29947ae72dee38a525c6"
+    },
+    "data/nuclear_inputs/fiss_mumpower2020.tsv.gz": {
+      "bytes": 5233845,
+      "sha256": "cddac13c00ca2d63d5b4733634c40966ecb382e28cca812e83cdbda86b36ad6b"
+    },
+    "data/nuclear_inputs/fiss_nf_panov2010.tsv": {
+      "bytes": 216801,
+      "sha256": "533e8a57f7de2eb3959fbd96fdc368d90d17cd67d2c0bbf4c6a6cb24e4906bfe"
+    },
+    "data/nuclear_inputs/fiss_sf_kh2020.tsv": {
+      "bytes": 35815,
+      "sha256": "258552cbc852613f2e410c8c84c953fdd891c1d54388dc1892a7780e4cd289dc"
+    },
+    "data/nuclear_inputs/frldm2015_barriers.tsv": {
+      "bytes": 92941,
+      "sha256": "7935a7882b715af3789e1d3cbc25592007c7991ae9d054271831bb8fc1042a9e"
+    },
+    "data/nuclear_inputs/reaclib_ng_gn_weak.tsv.gz": {
+      "bytes": 712828,
+      "sha256": "cbb9397be518e7c9e9fbb23d64fc4130a6579b31e61d652cb4bc19346ef40559"
+    },
+    "data/nuclear_inputs/species.tsv": {
+      "bytes": 1117944,
+      "sha256": "78208db068a803c58f41eb224acab4b72ac5f66fa187152c0143004eb291c433"
+    },
+    "data/nuclear_inputs/traj_bovard2017_492.dat": {
+      "bytes": 12141,
+      "sha256": "8e31bdf607a0f469b0abe2ed11937812bd6f07b95ebd7e6b8fd909a0663eb9d9"
+    },
+    "data/nuclear_inputs/traj_rosswog2012.dat": {
+      "bytes": 11279,
+      "sha256": "a8d4ad1027d77526ec891352fed03c7482af216936c069bea17bb212a1fc218a"
+    },
+    "data/nuclear_inputs/traj_wu2016_0052.dat": {
+      "bytes": 34207,
+      "sha256": "cbdf7809ab891ce562ef2f88c05b7d5afee14fd311ca2b5933dbfc1d12b322b3"
+    },
+    "data/nuclear_inputs/traj_wu2016_0092.dat": {
+      "bytes": 25240,
+      "sha256": "88351d807dc1b2498d7dabad50c85825b09ee5ba3bae06dd0f72cbba1679d1e0"
+    },
+    "data/nuclide_results.json": {
+      "bytes": 281809,
+      "sha256": "980aa813f9b4a00603e7075765a6ea892ea32f07abfbf06dee3e8892e87c067b"
+    },
     "data/primary_audit.json": {
-      "bytes": 7870,
-      "sha256": "71dd2e9eef70c4af558a9f6ac8a548c21657450fd55facaf8098b630eeec70ea"
+      "bytes": 11558,
+      "sha256": "a6df582524ecf12af681d54f63c0273991eeb220884a14220b563c5813a9aed9"
     },
     "data/symbolic_proofs.json": {
       "bytes": 7825,
       "sha256": "45886e505c143d7dc55c6b2e4529c729c997981fb4c6ee9a34f284ec3073c5ae"
     },
     "log.md": {
-      "bytes": 5334,
-      "sha256": "5139e452b6e6a84a2313ea2b12eada4ab92c13f3075a0c3790320563d72d06d7"
+      "bytes": 7766,
+      "sha256": "09cdbf7f24a03935f0aea3d5695697fda1f9c35001cfd7b3716452469e7dc1e3"
     },
     "proof.md": {
-      "bytes": 18802,
-      "sha256": "44d4582d7836677fc27997925179062647b19e8d760615fbbb54a77d54627c2e"
+      "bytes": 28342,
+      "sha256": "d811a67f45a91e26e857aa59654f9a5a56347d889821a9bf2d55f414cfb9d1e6"
     },
     "src/arb_certify.py": {
-      "bytes": 16859,
-      "sha256": "30b3dc96aed48e86a4cddf82abf4735f0d6a33a8ff91f2f1942b8c6c43293729"
+      "bytes": 20947,
+      "sha256": "0917abb8f7071bbed900b2b2afd2e27ba5004f761f81347f1d6334c3981b8e93"
     },
     "src/audit_legacy.py": {
       "bytes": 11171,
       "sha256": "aca8e7b6d3e8c7fa9a586bd30addadecb781746db29343a811fa5c31b062c3f4"
     },
     "src/audit_primary_sources.py": {
-      "bytes": 11389,
-      "sha256": "a19917a78c53ee06bcc0b3222a2a605f6402ceeff5388b694a44b73ba344c862"
+      "bytes": 16764,
+      "sha256": "51cb0654b908285917261561d15341c9f6690d208fce4912c3329360e523adf6"
     },
     "src/build_manifest.py": {
-      "bytes": 2497,
-      "sha256": "6da1364948cbcf0d888c5c30e94ba2f42d596a3309351eb8e11d00ee11c7cb4d"
+      "bytes": 2528,
+      "sha256": "372c4f22c62a8651b95d33f3c8bb19b73925d4062a8d34c4f882305364b486a9"
     },
     "src/exact_symbolic_proofs.py": {
       "bytes": 13610,
       "sha256": "83c2a97b32e6e2e245eda23fac39ad28729d26c35b26cc70b5dde62e1aa34a08"
     },
+    "src/nuclide_rprocess_solver.cpp": {
+      "bytes": 70753,
+      "sha256": "d64ac67c0ec5ff128df8c6fedf305a9a982e5b1442c06a7d189c9c17605d4a88"
+    },
+    "src/prepare_nuclear_inputs.py": {
+      "bytes": 13524,
+      "sha256": "ceecda66f8efa2d4c0c404a0a5771551b0bfe2e3fcc87ba27945e926bdb58371"
+    },
     "src/rprocess_fission_solver.cpp": {
-      "bytes": 47385,
-      "sha256": "79d67544b5e675eba5d6457092e9cc6b04d0240f2e8477cdd56a58e4295b70fd"
+      "bytes": 47910,
+      "sha256": "ada3e34e2344a37fcfb79f9d967f67decda17a2e5758f53d36efbb2d8a7531e8"
     },
     "src/tamper_suite.py": {
-      "bytes": 8286,
-      "sha256": "d996ce663859118bab6f48bbb3869bc50d9df74afb59b551a3e0daa069907879"
+      "bytes": 9383,
+      "sha256": "85fefe4f6f975bdfeb6a2e4502b8087674e7dd02c62b9d5880b4f2f6aa3a2202"
     },
     "trace/events.jsonl": {
-      "bytes": 223232,
-      "sha256": "1d206bf2877d78f27e4cdffcfe3d1c7affe182982411c12613f35c6e81b7f356"
+      "bytes": 566865,
+      "sha256": "6748365d09ecd81cc3f2d8c51133f255b1d17f38b419a7f71f4a89324fbba6bd"
     },
     "verify.sh": {
-      "bytes": 3392,
-      "sha256": "e1cf54a6f1f2a213d0fa3be36f2373b0689b0076246b2c675f7f3cbf83769374"
+      "bytes": 4173,
+      "sha256": "d7a3326216c0d390cade66388b9099f19d89236b165cd393ac89ab4bb90d8309"
     }
   }
 }

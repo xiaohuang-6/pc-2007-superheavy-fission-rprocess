@@ -18,6 +18,7 @@ mp.mp.dps = 80
 
 ROOT = Path(__file__).resolve().parent.parent
 CPP_JSON = ROOT / "data" / "cpp_results.json"
+NUC_JSON = ROOT / "data" / "nuclide_results.json"
 OUT_JSON = ROOT / "data" / "arb_certified.json"
 
 
@@ -274,11 +275,14 @@ def compute_certification():
     assert max_baryon_fin < 1e-12, f"baryon_fin={max_baryon_fin}"
     assert max_charge_err < 1e-12, f"charge_err={max_charge_err}"
 
-    # Verify ON/OFF comparison vs tagged-flow (nonlinear feedback bias!)
+    # Verify ON/OFF comparison vs tagged-flow (true no-superheavy-fission OFF control!)
     on_off_rows = []
     for tr in ("cold_tidal", "mid_dynamical", "disk_wind"):
         on = net_by_name[f"{tr}_base"]
         off = net_by_name[f"{tr}_shn_off"]
+        assert off["phi_high_total"] == 0.0, f"{tr} OFF phi_high_total={off['phi_high_total']}"
+        assert off["phi_high_post_sf"] == 0.0, f"{tr} OFF phi_high_post_sf={off['phi_high_post_sf']}"
+        assert off["X_tag2_final"] == 0.0, f"{tr} OFF X_tag2_final={off['X_tag2_final']}"
         d_Ru = on["X_RuRhPdAg_total"] - off["X_RuRhPdAg_total"]
         d_Eu = on["X_EuPt_total"] - off["X_EuPt_total"]
         d_La = on["X_La_total"] - off["X_La_total"]
@@ -357,6 +361,66 @@ def compute_certification():
             max_nu = max(max_nu, nu)
     assert min_nu >= 0, f"negative nu_n={min_nu}"
 
+    # 7. Audit published-input 7,613-nuclide tagged-flow network (Point 2)
+    if not NUC_JSON.exists():
+        raise SystemExit(f"Missing {NUC_JSON}; run nuclide_rprocess_solver first")
+    nuc = json.loads(NUC_JSON.read_text(encoding="utf-8"))
+    assert len(nuc["runs"]) == 21, f"expected 21 nuclide runs, got {len(nuc['runs'])}"
+    nuc_by_name = {r["name"]: r for r in nuc["runs"]}
+    nuc_max_berr = max(r["max_baryon_err"] for r in nuc["runs"])
+    nuc_max_terr = max(r["max_tag_sum_err"] for r in nuc["runs"])
+    nuc_min_neg = min(r["max_neg_Y"] for r in nuc["runs"])
+    assert nuc_max_berr < 1e-8, f"nuclide baryon err={nuc_max_berr}"
+    assert nuc_max_terr < 1e-9, f"nuclide tag err={nuc_max_terr}"
+    assert nuc_min_neg >= 0.0, f"nuclide negative Y={nuc_min_neg}"
+
+    nuc_on_off = []
+    for tr in ("rosswog2012", "wu2016_0052", "wu2016_0092", "bovard2017_492"):
+        on = nuc_by_name[f"{tr}_base"]
+        off = nuc_by_name[f"{tr}_shn_off"]
+        assert off["phi_high_total"] == 0.0, f"{tr} OFF phi_high_total={off['phi_high_total']}"
+        assert off["X_tag2_final"] == 0.0, f"{tr} OFF X_tag2_final={off['X_tag2_final']}"
+        on_t = [on["X_elem_tag0"][i] + on["X_elem_tag1"][i] + on["X_elem_tag2"][i] for i in range(67)]
+        off_t = [off["X_elem_tag0"][i] + off["X_elem_tag1"][i] + off["X_elem_tag2"][i] for i in range(67)]
+        nuc_on_off.append({
+            "trajectory": tr,
+            "phi_high_on": on["phi_high_total"],
+            "X_tag2_on": on["X_tag2_final"],
+            "d_RuRhPdAg_onoff": on["X_RuRhPdAg_total"] - off["X_RuRhPdAg_total"],
+            "X_RuRhPdAg_tag2": on["X_RuRhPdAg_tag2"],
+            "d_EuPt_onoff": on["X_EuPt_total"] - off["X_EuPt_total"],
+            "X_EuPt_tag2": on["X_EuPt_tag2"],
+            "L1_elem_onoff": sum(abs(on_t[i] - off_t[i]) for i in range(67)),
+            "L1_bias_onoff_minus_tag2": sum(abs((on_t[i] - off_t[i]) - on["X_elem_tag2"][i]) for i in range(67)),
+        })
+
+    nrk = [k for k in nuc_by_name if k.startswith("rosswog2012_") and k != "rosswog2012_shn_off"]
+    nuc_robust = {}
+    for label, fn in [
+        ("phi_high_total", lambda r: r["phi_high_total"]),
+        ("phi_low_total", lambda r: r["phi_low_total"]),
+        ("X_tag2_final", lambda r: r["X_tag2_final"]),
+        ("max_X_Zge104", lambda r: r["max_X_Zge104"]),
+        ("X_RuRhPdAg_over_EuPt", lambda r: r["X_RuRhPdAg_total"] / r["X_EuPt_total"]),
+        ("X_La_total", lambda r: r["X_La_total"]),
+        ("X_EuPt_total", lambda r: r["X_EuPt_total"]),
+        ("X_peak2_over_peak3", lambda r: r["X_peak2_total"] / r["X_peak3_total"]),
+        ("X_act_over_EuPt", lambda r: r["X_act_total"] / r["X_EuPt_total"]),
+        ("doubling_1s", lambda r: r["doubling_1s"]),
+    ]:
+        vals = [fn(nuc_by_name[k]) for k in nrk]
+        nuc_robust[label] = {
+            "n": len(vals),
+            "min": min(vals),
+            "max": max(vals),
+            "mean": sum(vals) / len(vals),
+            "cv": cv(vals),
+            "max_over_min": rng_ratio(vals),
+        }
+    ch_vals = [nuc_by_name[k]["phi_high_total"] for k in ("rosswog2012_cH_0p1", "rosswog2012_base", "rosswog2012_cH_10", "rosswog2012_cH_100")]
+    nuc_ch_sat_rel = (max(ch_vals) - min(ch_vals)) / nuc_by_name["rosswog2012_base"]["phi_high_total"]
+    nuc_z111_112_max = max(r["flux_by_Zp"][27] + r["flux_by_Zp"][28] for r in nuc["runs"])
+
     return {
         "schema": "pc2007-arb/1",
         "flint_version": flint.__version__,
@@ -383,6 +447,13 @@ def compute_certification():
         "barrier_wall_mult_Teff_0p65": barrier_rows,
         "on_off_vs_tagged": on_off_rows,
         "cold_tidal_robustness": obs_metrics,
+        "nuclide_net_max_baryon_err": nuc_max_berr,
+        "nuclide_net_max_tag_sum_err": nuc_max_terr,
+        "nuclide_net_min_neg_Y": nuc_min_neg,
+        "nuclide_cH_saturation_rel": nuc_ch_sat_rel,
+        "nuclide_flux_Z111_112_max": nuc_z111_112_max,
+        "nuclide_on_off_vs_tagged": nuc_on_off,
+        "nuclide_rosswog_robustness": nuc_robust,
     }
 
 

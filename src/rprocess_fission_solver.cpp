@@ -659,11 +659,11 @@ NetSummary run_network(const NetConfig& cfg, int steps = 1500) {
     for (int tag = 0; tag < 3; ++tag)
         for (int i = 0; i < kNZ; ++i) pool[tag][i] = std::max(0.0, y[tag * kNZ + i]);
 
-    // Step 1: Post-freeze-out SF for Z >= 96 (100% for Z >= 104, partial for 96..103)
+    // Step 1: Post-freeze-out SF for Z >= 96 (100% for Z >= 104 only when shn_fiss_enabled; partial for 96..103)
     for (int i = kNZ - 1; i >= 0; --i) {
         const int Z = kZmin + i;
         double f_sf = 0.0;
-        if (Z >= kZcut) f_sf = 1.0;
+        if (Z >= kZcut) f_sf = cfg.shn_fiss_enabled ? 1.0 : 0.0;
         else if (Z >= 96) f_sf = 0.10 + 0.11 * (Z - 96);  // 0.10 at Z=96 up to 0.87 at Z=103
         if (f_sf <= 0.0) continue;
         for (int tag = 0; tag < 3; ++tag) {
@@ -753,6 +753,14 @@ NetSummary run_network(const NetConfig& cfg, int steps = 1500) {
     sum.baryon_err_final = std::abs(Xtot_all - 1.0);
     require_ok(sum.baryon_err_dyn < 1.0e-11, "dyn baryon conservation violated");
     require_ok(sum.baryon_err_final < 1.0e-11, "final baryon conservation violated");
+    if (!cfg.shn_fiss_enabled) {
+        require_ok(sum.phi_high_nf == 0.0 && sum.phi_high_sf == 0.0 && sum.phi_high_bdf == 0.0,
+                   "shn_off violated: nonzero dynamical Z>=104 fission");
+        require_ok(sum.phi_high_post_sf == 0.0,
+                   "shn_off violated: nonzero post-freeze-out Z>=104 fission");
+        require_ok(sum.X_tag2_freeze == 0.0 && sum.X_tag2_final == 0.0,
+                   "shn_off violated: nonzero tag=2 mass");
+    }
 
     // Verify exact charge conservation of every fission kernel row
     double max_q_err = 0.0;

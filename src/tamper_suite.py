@@ -41,7 +41,12 @@ def _check_reject(name, fn, results):
 
 def _clone_data(tmp: Path):
     shutil.copytree(ROOT / "src", tmp / "src")
-    shutil.copytree(ROOT / "data", tmp / "data")
+    (tmp / "data").mkdir(parents=True, exist_ok=True)
+    for item in (ROOT / "data").iterdir():
+        if item.name == "nuclear_inputs":
+            (tmp / "data" / item.name).symlink_to(item)
+        elif item.is_file():
+            shutil.copy2(item, tmp / "data" / item.name)
     shutil.copy2(ROOT / "manifest.json", tmp / "manifest.json")
 
 
@@ -135,6 +140,16 @@ def run_suite():
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
         return (pr.returncode != 0, f"rc={pr.returncode}")
     _check_reject("T26_python_minus_O_refused", _opt_test, results)
+
+    # --- 27..30: Published-input nuclide network tampering ---
+    _check_reject("T27_nuc_off_nonzero_phi_high",
+                  tamper_json_run("data/nuclide_results.json", lambda d: d["runs"][1].update({"phi_high_total": 1e-6}), "src/arb_certify.py"), results)
+    _check_reject("T28_nuc_off_nonzero_tag2",
+                  tamper_json_run("data/nuclide_results.json", lambda d: d["runs"][1].update({"X_tag2_final": 1e-4}), "src/arb_certify.py"), results)
+    _check_reject("T29_nuc_violate_baryon_err",
+                  tamper_json_run("data/nuclide_results.json", lambda d: d["runs"][0].update({"max_baryon_err": 1e-4}), "src/arb_certify.py"), results)
+    _check_reject("T30_nuc_violate_tag_sum_err",
+                  tamper_json_run("data/nuclide_results.json", lambda d: d["runs"][0].update({"max_tag_sum_err": 1e-4}), "src/arb_certify.py"), results)
 
     print(f"TAMPER_TESTS_REJECTED={len(results)}/{len(results)}")
 

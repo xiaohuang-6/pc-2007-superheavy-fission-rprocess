@@ -116,6 +116,70 @@ def compute_audit():
              k_01 / k_05, 3.56, 0.01,
              note=f"k_max(0.01)={k_01:.4f}, k_max(0.05)={k_05:.4f}, exact ratio={k_01/k_05:.4f} (matches 3.56x within 0.01).")
 
+    # Dynamic checks directly from staged published nuclear-input tables in data/nuclear_inputs/
+    inp = ROOT / "data" / "nuclear_inputs"
+    # CALC-12: Khuyagbaatar (2020) + FRLDM2015 SF half-life check on 254Cf (60.5 d = 5.2272e6 s)
+    sf_cf254 = None
+    with (inp / "fiss_sf_kh2020.tsv").open("r", encoding="utf-8") as fh:
+        for line in fh:
+            if line.startswith("cf254 "):
+                a0 = float(line.split()[2])
+                sf_cf254 = math.log(2.0) / math.exp(a0)
+                break
+    assert sf_cf254 is not None
+    t_cf254_exp = 60.5 * 86400.0
+    add_calc("CALC-12", "Khuyagbaatar 2020 / WinNet fiss_sf_kh2020.tsv vs 1806.09724v1",
+             "254Cf SF half-life ratio T1/2(file) / T1/2(60.5 d)",
+             sf_cf254 / t_cf254_exp, 1.0, 0.05,
+             note=f"T1/2(file)={sf_cf254:.3e} s vs 60.5 d={t_cf254_exp:.3e} s (within 5%).")
+
+    # CALC-13: Mumpower et al. (2022) beta-df total probability for lr299 (Zp=104, 299Rf)
+    pbdf_lr299 = None
+    with (inp / "fiss_bdf_mp22.tsv").open("r", encoding="utf-8") as fh:
+        for line in fh:
+            if line.startswith("lr299 "):
+                pbdf_lr299 = sum(float(x) for x in line.split()[1:])
+                break
+    assert pbdf_lr299 is not None
+    add_calc("CALC-13", "Mumpower et al. 2022 (PRC 106, 065805) fiss_bdf_mp22.tsv",
+             "Total beta-df probability for 299Lr -> Zp=104 (299Rf)",
+             pbdf_lr299, 0.982, 0.002,
+             note=f"P_bdf(299Lr)={pbdf_lr299:.3f} (0.906 + 0.076), directly confirming Zp=Z+1=104 tagging need.")
+
+    # CALC-14: Flag Z_max coverage limit of WinNet/Panov2010/Moeller2019/Marketin2016 vs Z=118
+    def max_z_in_species(path: Path) -> int:
+        mz = 0
+        with path.open("r", encoding="utf-8") as fh:
+            for line in fh:
+                if line.startswith("#") or not line.strip():
+                    continue
+                mz = max(mz, int(line.split()[1]))
+        return mz
+    zmax_sp = max_z_in_species(inp / "species.tsv")
+    add_calc("CALC-14", "WinNet winvne_v2.0.dat (species.tsv) vs PC-2007 Z<=118 span",
+             "Maximum proton number Z_max in published REACLIB/WinNet species table vs Z=118",
+             float(zmax_sp), 118.0, 0.0, flag_rule="lt",
+             note=f"Flagged input-table boundary: winvne_v2.0.dat stops at Z={zmax_sp} (Panov 2010 & Moeller 2019 at Z=111, Marketin 2016 at Z=110), leaving Z={zmax_sp+1}..118 unpopulated in standard public rate libraries.")
+
+    # CALC-15: Panov et al. (2005) pa05 stops at Z=100 (zero Zp>=104 beta-df!)
+    sp_z = {}
+    with (inp / "species.tsv").open("r", encoding="utf-8") as fh:
+        for line in fh:
+            if line.startswith("#") or not line.strip():
+                continue
+            toks = line.split()
+            sp_z[toks[0]] = int(toks[1])
+    zmax_pa05 = 0
+    with (inp / "fiss_bdf_pa05.tsv").open("r", encoding="utf-8") as fh:
+        for line in fh:
+            if line.startswith("#") or not line.strip():
+                continue
+            zmax_pa05 = max(zmax_pa05, sp_z.get(line.split()[0], 0))
+    add_calc("CALC-15", "Panov et al. 2005 (NPA 747, 633) fiss_bdf_pa05.tsv",
+             "Maximum parent Z in pa05 beta-df table vs Z=103 onset of Zp=Z+1>=104 beta-df",
+             float(zmax_pa05), 103.0, 0.0, flag_rule="lt",
+             note=f"Flagged input-table boundary: pa05 stops at Z={zmax_pa05} (zero Zp>=104 beta-df entries vs 387 in mp22).")
+
     manual = [
         {"id": "MAN-01", "source": "doi:10.1038/s42254-023-00668-y",
          "title": "The quest for superheavy elements and the limit of the periodic table (Smits et al., Nat. Rev. Phys. 6, 86-98, 2024)",
@@ -147,6 +211,24 @@ def compute_audit():
         {"id": "MAN-10", "source": "arXiv:1411.0974v2 & arXiv:2006.10905v1",
          "title": "Eichler et al. (2015) & Vassh et al. (2020) fission-recycling reviews",
          "note": "PDFs opened: NSM fission-recycling impact on second/third r-process peaks and actinide observables."},
+        {"id": "MAN-11", "source": "doi:10.1088/0067-0049/189/1/240 & arXiv:2305.07048",
+         "title": "Cyburt et al. (2010) JINA REACLIB & Reichert et al. (2023) WinNet (BSD-3-Clause)",
+         "note": "Published reaction-rate library (n,g), (g,n), exp alpha/beta- and BSD-3 nuclear data repository."},
+        {"id": "MAN-12", "source": "doi:10.1103/PhysRevC.91.024310 & doi:10.1016/j.nuclphysa.2020.121958",
+         "title": "Moeller et al. (2015) FRLDM2015 barriers & Khuyagbaatar (2020) SF parameterization",
+         "note": "Used for published spontaneous-fission rates (5,239 barrier entries; 1,103 SF rate entries)."},
+        {"id": "MAN-13", "source": "doi:10.1051/0004-6361/200911967 & doi:10.1103/PhysRevC.106.065805",
+         "title": "Panov et al. (2010) (n,f) rates & Mumpower, Kawano & Sprouse (2022) beta-df",
+         "note": "Published (n,f) fits (Z=84..111) and multi-chance beta-df probabilities (Z=89..112)."},
+        {"id": "MAN-14", "source": "doi:10.1016/j.adt.2018.03.003 & doi:10.1103/PhysRevC.93.025805",
+         "title": "Moeller et al. (2019) & Marketin, Huther & Martinez-Pinedo (2016) beta-decay tables",
+         "note": "Published T1/2 and P0n..P10n tables for neutron-rich nuclei (Z<=111 and Z<=110)."},
+        {"id": "MAN-15", "source": "doi:10.1103/PhysRevC.101.054607 & doi:10.1016/0375-9474(75)90381-4",
+         "title": "Mumpower et al. (2020) FRLDM fragment yields & Kodama & Takahashi (1975)",
+         "note": "Published fission fragment yield distributions (2,500 reachable parents in FISS_Mumpower + analytic KT75)."},
+        {"id": "MAN-16", "source": "doi:10.1111/j.1365-2966.2012.21859.x, doi:10.1093/mnras/stw2156, doi:10.1103/PhysRevD.96.124005",
+         "title": "Korobkin/Rosswog (2012), Wu et al. (2016), and Bovard et al. (2017) BNSM trajectories",
+         "note": "Four published merger-ejecta thermodynamic trajectories (cold tidal, BH-torus disk wind, GRHD dyn)."},
     ]
 
     # Guard: ensure zero hardcoded verification booleans anywhere

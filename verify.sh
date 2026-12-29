@@ -31,14 +31,21 @@ test "$PYC_BEFORE" -eq 0
 # 3. Verify manifest SHA-256
 python3 -B src/build_manifest.py --verify
 
-# 4. Zero-warning ISO C++17 build and live byte-identical replay check
-TMP_JSON="$(mktemp)"
-trap 'rm -f "$TMP_JSON"' EXIT
+# 4. Zero-warning ISO C++17 build and live byte-identical replay checks
+TMP_DIR="$(mktemp -d)"
+trap 'rm -rf "$TMP_DIR"' EXIT
 g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror src/rprocess_fission_solver.cpp -o src/rprocess_fission_solver
 echo "CPP17_ZERO_WARNING_BUILD=OK"
-./src/rprocess_fission_solver "$TMP_JSON" >/dev/null
-cmp -s "$TMP_JSON" data/cpp_results.json
+./src/rprocess_fission_solver "$TMP_DIR/cpp_replay.json" >/dev/null
+cmp -s "$TMP_DIR/cpp_replay.json" data/cpp_results.json
 echo "CPP17_REPLAY_BYTE_IDENTICAL=YES"
+
+g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror src/nuclide_rprocess_solver.cpp -o src/nuclide_rprocess_solver
+echo "CPP17_NUCLIDE_ZERO_WARNING_BUILD=OK"
+gzip -dc data/nuclear_inputs/reaclib_ng_gn_weak.tsv.gz > "$TMP_DIR/reaclib.tsv"
+gzip -dc data/nuclear_inputs/fiss_mumpower2020.tsv.gz > "$TMP_DIR/fiss_mumpower.tsv"
+./src/nuclide_rprocess_solver data/nuclear_inputs "$TMP_DIR/reaclib.tsv" "$TMP_DIR/fiss_mumpower.tsv" "$TMP_DIR/nuc_r0.json" 0 1 >/dev/null 2>&1
+python3 -B -c "import json,sys; a=json.load(open('$TMP_DIR/nuc_r0.json'))['runs'][0]; b=json.load(open('data/nuclide_results.json'))['runs'][0]; assert a==b, 'nuclide run0 mismatch'; print('CPP17_NUCLIDE_RUN0_REPLAY_EXACT=YES')"
 
 # 5. Live SymPy symbolic proofs
 python3 -B src/exact_symbolic_proofs.py --verify
@@ -52,7 +59,7 @@ python3 -B src/audit_legacy.py --verify
 # 8. Computed primary-source printed-PDF audit check
 python3 -B src/audit_primary_sources.py --verify
 
-# 9. 26/26 adversarial math/physics + manifest tamper tests rejected
+# 9. 30/30 adversarial math/physics + manifest tamper tests rejected
 python3 -B src/tamper_suite.py --verify
 
 # 10. Secret/path/forbidden-file leak scan (assembled regexes to avoid self-match)
@@ -80,7 +87,7 @@ for r, ds, fs in os.walk("."):
         if f.endswith(forbidden):
             hits += 1
             continue
-        if f == "rprocess_fission_solver":
+        if f in ("rprocess_fission_solver", "nuclide_rprocess_solver") or f.endswith(".gz"):
             continue
         p = os.path.join(r, f)
         try:

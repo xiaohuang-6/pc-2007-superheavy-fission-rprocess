@@ -2,3 +2,4 @@ __pycache__/
 *.pyc
 *.pyo
 src/rprocess_fission_solver
+src/nuclide_rprocess_solver

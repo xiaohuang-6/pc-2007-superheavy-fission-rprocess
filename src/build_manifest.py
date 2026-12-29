@@ -12,7 +12,7 @@ if not __debug__ or os.environ.get("PYTHONOPTIMIZE", "0") not in ("", "0"):
 
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / "manifest.json"
-EXCLUDE_FILES = {"manifest.json", "check_output.txt", "src/rprocess_fission_solver"}
+EXCLUDE_FILES = {"manifest.json", "check_output.txt", "src/rprocess_fission_solver", "src/nuclide_rprocess_solver"}
 EXCLUDE_DIRS = {".git", "__pycache__"}
 
 

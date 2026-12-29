@@ -86,37 +86,79 @@ All identities verified identically by `SymPy 1.14.0`:
 
 ---
 
-## 4. Reduced Charge-Resolved Tagged-Flow Reaction Network ($Z = 26\text{–}118$)
+## 4. Published-Input Nuclide-Resolved Tagged-Flow Network (`Z = 15\text{–}112`, 21 Runs)
 
-Implemented independently in zero-dependency ISO C++17 (`src/rprocess_fission_solver.cpp`, compiled with `-std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror`). **Caveat:** this is a transparent, parameterized benchmark reaction network (not a full 8,000-nuclide microscopic SkyNet/PRISM/WinNet calculation). It tracks 93 elements ($Z = 26\text{–}118$) across 3 permanent lineages ($\tau=0$ direct, $\tau=1$ recycled through $88 \leq Z_p \leq 103$ only, $\tau=2$ recycled at least once through $Z_p \geq 104$), convex path mass $A(Z) = \mathrm{round}(2.58 Z + 0.0025 Z^2 + 3.5)$ (passing near $^{78}\mathrm{Ni}$, $^{133}\mathrm{Cd}$, $^{193}\mathrm{Tm}$, $^{262}\mathrm{U}$, $^{299}\mathrm{Rf}$, $^{343}\mathrm{Og}$, yielding exact prompt neutrons $\nu_n \in [5, 15]$), three dynamical fission channels (SF, $(n,f)$, and $\beta$df with $Z_p = Z+1$ tagging!), exact neutron-economy coupling ($K_n = 10^{-3}$), and deterministic post-freeze-out SF/$\alpha$/$\beta^-$ decay to 1 Gyr (using Bethe–Weizsäcker $Z_\beta(A)$ and $^{232}\mathrm{Th}$/$^{235,238}\mathrm{U}$/$^{206\text{–}209}\mathrm{Pb,Bi}$).
+Addressing revision-1 Point 2 directly, we added an independent, zero-dependency ISO C++17 nuclide-resolved $(Z, A)$ tagged-flow $r$-process reaction network (`src/nuclide_rprocess_solver.cpp` → `data/nuclide_results.json`, compiled cleanly under `-std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror`) driven entirely by cited, published nuclear-physics inputs (staged in `data/nuclear_inputs/`, BSD-3-Clause / open academic attribution, zero hand-set surrogates) and four published binary neutron-star merger (BNSM) ejecta trajectories:
 
-Across all 23 runs: maximum dynamical baryon error `<= 1.11e-14`, final decayed baryon error `<= 1.11e-14`, and fission-kernel charge error `<= 7.11e-14` (`~Zp * eps_mach`).
+- **Species, masses, spins & partition functions:** `winvne_v2.0.dat` (`n`, `p`, `he4` + `15 <= Z <= 112`, **7,613 species**; Cyburt et al. 2010, *ApJS* 189, 240, `doi:10.1088/0067-0049/189/1/240`; `FRDM`/`AME11`). Exact Saha NSE initializes at $T_9 \approx 5\,\mathrm{GK}$.
+- **$(n,\gamma)$, $(\gamma,n)$, experimental $\alpha$ & $\beta^-$:** JINA `Reaclib_18_9_20` (**7,160** $(n,\gamma)$, **7,160** $(\gamma,n)$, **5,464** $\alpha$, **952** experimental `wc12w`/`wc17w`/`wc07w` $\beta^-$ excluding `mo03w` so theoretical weak tables swap cleanly; Cyburt et al. 2010).
+- **Theoretical $\beta$-decay ($T_{1/2}, P_{0n}\text{–}P_{10n}$):** Möller et al. (2019), *ADNDT* 125, 1 (`doi:10.1016/j.adt.2018.03.003`, baseline) and Marketin, Huther & Martínez-Pinedo (2016), *Phys. Rev. C* 93, 025805 (`doi:10.1103/PhysRevC.93.025805`, sensitivity).
+- **$\alpha$-decay:** Dong & Ren (2005), *Eur. Phys. J. A* 26, 69 Viola–Seaborg parameterization (filling unmeasured heavy/superheavy nuclides, $Z = 51\text{–}112$).
+- **Fission channels:** $(n,f)$ from Panov et al. (2010), *A&A* 513, A61 (`doi:10.1051/0004-6361/200911967`, **3,230** entries, $Z = 84\text{–}111$); SF from Khuyagbaatar (2020), *Nucl. Phys. A* 1002, 121958 + FRLDM(2015) barriers of Möller et al. (2015), *Phys. Rev. C* 91, 024310 (**1,103** entries, $Z = 90\text{–}112$; matches experimental $^{238}\mathrm{U}$, $^{240}\mathrm{Pu}$, $^{252,254,256}\mathrm{Cf}$, $^{256}\mathrm{Rf}$, $^{260}\mathrm{Sg}$ SF half-lives to `0.96–1.05x`); $\beta$df from Mumpower, Kawano & Sprouse (2022), *Phys. Rev. C* 106, 065805 (`mp22`, baseline, $Z = 89\text{–}112$) and Panov et al. (2005), *Nucl. Phys. A* 747, 633 (`pa05`, $Z = 90\text{–}100$, zero $Z_p \geq 104$ $\beta$df).
+- **Fragment yields:** Mumpower et al. (2020) `FISS_Mumpower` FRLDM primary yields (*Phys. Rev. C* 101, 054607, `doi:10.1103/PhysRevC.101.054607`, **2,472** parents in $84 \leq Z_p \leq 112$, $Y \geq 10^{-4}$ retaining $\geq 99.46\%$ yield), compared against analytic Kodama & Takahashi (1975), *Nucl. Phys. A* 239, 489, and a symmetric Gaussian control.
+- **Published BNSM trajectories** (extended with Korobkin et al. 2012 homologous expansion $\rho \propto t^{-3}$ to $1\,\mathrm{Gyr} = 3.1536\times 10^{16}\,\mathrm{s}$, plus Freiburghaus et al. 1999 nuclear self-heating with exact `winvne` mass excesses and $f_{\mathrm{heat}} = 0.60$, plus an unheated control `rosswog2012_no_heat`):
+  - `rosswog2012`: Korobkin et al. (2012), *MNRAS* 426, 1940 / Rosswog et al. (2013) / Piran et al. (2013) (`nsm_representative.dat`, $Y_e = 0.03488$).
+  - `wu2016_0052` & `wu2016_0092`: Wu et al. (2016), *MNRAS* 463, 2323 (`trajectory_0052.dat`, $Y_e = 0.2060$ at $T_9 \approx 5.58$; `trajectory_0092.dat`, $Y_e = 0.2324$ at $T_9 \approx 6.07$).
+  - `bovard2017_492`: Bovard et al. (2017), *Phys. Rev. D* 96, 124005 (`tracer_492.dat`, $Y_e = 0.2112$ at $T_9 \approx 5.04$).
 
-### Canonical Trajectories: Tagged-Flow vs ON/OFF Comparison
+**Numerical method & conservation.** Implicit Euler with exact per-$Z$ tridiagonal Thomas solves inside subtraction-free Block-Jacobi sweeps with flow-weighted convergence $A \max(1, h \lambda_{\mathrm{tot}}) |\Delta Y| < 10^{-12}$ (resolving short-lived secular-equilibrium daughters such as $^{214}\mathrm{Po}$ at $t = 1\,\mathrm{Gyr}$) and a globally convergent monotone 1D root find on $Y_n \in [0, 1]$. Across all 21 runs: `max_baryon_err <= 6.05e-9`, `max_tag_sum_err <= 2.63e-10`, and `min_Y = 0` (exact non-negativity). Deterministic replay of `rosswog2012_base` matches bit-for-bit (`RUN0_REPLAY_EXACT_MATCH=YES`).
 
-| Trajectory ($Y_e$) | $\Phi_{Z\geq 104}^{\mathrm{dyn}}$ (ON) | $\Phi_{Z\geq 104}^{\mathrm{post}}$ (OFF) | $X_{\mathrm{tag}=2}^{\mathrm{final}}$ (ON) | $X_{\mathrm{tag}=2}^{\mathrm{final}}$ (OFF) | Doubling (ON/OFF) | $L^1$ ON$-$OFF | $L^1$ Bias (ON$-$OFF$-X_{\mathrm{tag}=2}$) |
+**True no-superheavy-fission `OFF` control.** In every `shn_off` run, ALL $Z_p \geq 104$ fission channels (SF, $(n,f)$, and $\beta$df with compound $Z_p = Z + 1 \geq 104$, with the full $\beta^-$ rate routed to surviving daughters) are disabled across the entire evolution $[t_{\mathrm{start}},\,1\,\mathrm{Gyr}]$ — zero post-freeze-out forced fission. All 4 `shn_off` runs certify `phi_high_total = 0.0` and `X_tag2_final = 0.0` identically.
+
+### Published-Input Trajectories: Tagged-Flow vs True-OFF (`1 Gyr`)
+
+| Trajectory ($Y_e$) | $\Phi_{Z\leq 103}$ | $\Phi_{Z\geq 104}$ (ON / OFF) | $X_{\mathrm{tag}=2}$ (ON / OFF) | $L^1$ ON$-$OFF | $L^1$ Bias | $\Delta X_{\mathrm{Eu\text{--}Pt}}^{\mathrm{ON-OFF}}$ (`tag2`) | $\Delta X_{\mathrm{Ru\text{--}Ag}}^{\mathrm{ON-OFF}}$ (`tag2`) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| `cold_tidal` (`0.03`) | `3.536e-4` | `3.584e-4` | `0.18973` | `0.11723` | `5.322` / `5.012` | `0.10264` | `0.18570` |
-| `mid_dynamical` (`0.07`) | `2.319e-4` | `2.341e-4` | `0.09450` | `0.07634` | `2.263` / `2.179` | `0.06778` | `0.09181` |
-| `disk_wind` (`0.15`) | `7.090e-6` | `6.502e-6` | `0.00220` | `0.00201` | `1.057` / `1.056` | `0.00051` | `0.00223` |
+| `rosswog2012` (`0.0349`) | `5.192e-3` | `6.213e-10` / `0` | `1.716e-7` / `0` | `2.369e-8` | `1.677e-7` | `+6.096e-9` (`+6.169e-8`) | **`-2.234e-9`** (`+1.159e-8`) |
+| `bovard2017_492` (`0.2112`) | `3.146e-6` | `1.819e-12` / `0` | `5.027e-10` / `0` | `6.773e-11` | `4.916e-10` | `+1.872e-11` (`+1.830e-10`) | **`-6.858e-12`** (`+3.427e-11`) |
+| `wu2016_0052` (`0.2060`) | `3.468e-8` | `0` / `0` | `0` / `0` | `0` | `0` | `0` (`0`) | `0` (`0`) |
+| `wu2016_0092` (`0.2324`) | `2.956e-11` | `1.60e-293` / `0` | `0` / `0` | `0` | `0` | `0` (`0`) | `0` (`0`) |
 
-In `cold_tidal`, ON/OFF subtraction differs dramatically from tagged flow: $\Delta X_{\mathrm{Ru\text{--}Ag}}^{\mathrm{ON-OFF}} = +0.000377$ vs $X_{\mathrm{Ru\text{--}Ag}}^{\mathrm{tag}=2} = +0.000621$ (`1.648x` ratio), and $\Delta X_{\mathrm{Eu\text{--}Pt}}^{\mathrm{ON-OFF}} = -0.01251$ (negative!) vs $X_{\mathrm{Eu\text{--}Pt}}^{\mathrm{tag}=2} = +0.09800$ (positive!). In `disk_wind`, even the sign of $\Delta X_{\mathrm{Ru\text{--}Ag}}^{\mathrm{ON-OFF}} = -5.00\times 10^{-7}$ disagrees with $X_{\mathrm{Ru\text{--}Ag}}^{\mathrm{tag}=2} = +2.06\times 10^{-7}$.
+Key findings from the published-input network:
+1. **Solar-like $r$-process peaks in `rosswog2012_base`:** `A=196` (`0.0785`), `A=195` (`0.0729`), `A=197` (`0.0606`), `A=194` (`0.0511`), `A=135` (`0.0474`), `A=130` (`0.0296`), `A=232` (`0.0198`), `A=209` (`0.0171`); total $A=124\text{–}136$ (`0.2146`), $A=188\text{–}202$ (`0.3586`), $X_{\mathrm{La}} = 0.1957$, $X_{\mathrm{Eu\text{--}Pt}} = 0.4501$, $X_{\mathrm{act}} = 0.0377$, and `doubling_1s = 4.260x`.
+2. **Sub-$Z=104$ fission wall suppresses $Z \geq 104$ by $\sim 10^6\times$ relative to the naive surrogate:** `flux_by_Zp` peaks at $Z_p = 94$ (`3.60e-3`, `69.3%` of total fission), drops to `4.92e-6` at $Z_p = 100$ and `5.98e-8` at $Z_p = 103$, then hits `6.21e-10` at $Z_p = 104$ (99.993% occurring late at $t > 10\,\mathrm{s}$ via SF `4.4e-10` + $\beta$df `1.8e-10`, with $(n,f)$ `1.3e-14`), `6.90e-14` at $Z_p = 105$, `5.30e-20` at $Z_p = 106$, and `0` at $Z_p = 110\text{–}112$.
+3. **Quantified $Z = 111\text{–}112$ input-gap exposure:** Across all 21 runs, maximum combined flux in $Z_p = 111\text{–}112$ is **`8.15e-15`** (attained only in `rosswog2012_nf_x0p01`; `1.26e-20` unheated, `1.67e-24` in `Marketin 2016`, `0` in baseline), showing that under current public barriers/rates the `BSkG3 II` ($Z \leq 110$) and `WinNet` ($Z \leq 111\text{–}112$) upper-charge boundaries carry negligible integrated fission flow.
+4. **Genuine ON/OFF vs tagged-flow discrepancy in `Ru-Rh-Pd-Ag`:** Because surviving $Z \geq 104$ nuclei in true-OFF $\alpha$-decay down into $Z \leq 103$ where lower-$Z$ fission remains active with slightly higher `Ru-Rh-Pd-Ag` yield than $Z=104$, $\Delta X_{\mathrm{Ru\text{--}Ag}}^{\mathrm{ON-OFF}}$ is negative (`-2.234e-9` in `rosswog2012`, `-6.858e-12` in `bovard2017_492`) while $X_{\mathrm{Ru\text{--}Ag}}^{\mathrm{tag}=2}$ is positive (`+1.159e-8`, `+3.427e-11`); meanwhile $L^1$ bias is `98%` of $X_{\mathrm{tag}=2}$ in both trajectories (`1.677e-7` vs `1.716e-7`; `4.916e-10` vs `5.027e-10`).
+5. **Theorem 1 saturation confirmed to `< 1.7e-7%`:** Scaling all $Z_p \geq 104$ fission rates by `1,000x` (`cH ∈ {0.1, 1, 10, 100}`) leaves `phi_high_total = 6.2127109560e-10` $\to$ `6.2127109455e-10` and `X_tag2_final = 1.71576e-7` completely invariant (while internal channel branching shifts $\beta$df from `3.8e-11` to `3.4e-10` and SF from `5.8e-10` to `2.8e-10`).
 
-### Sensitivity Matrix (`cold_tidal`, 15 runs): Fragile vs Surviving Features
+### Revised Fragile vs Surviving Features (`rosswog2012`, 14 Published-Input ON Runs)
 
-- **Fragile (do not survive nuclear-input variations):**
-  - $X_{Z\geq 104}$ at freeze-out: `9.25e-64` to `1.47e-4` (`59` decades, `CV = 3.72`).
-  - Integrated dynamical flux $\Phi_{Z\geq 104}$: `9.77e-8` to `3.50e-3` (`35,796x`, `CV = 1.53`).
-  - Final $Z \geq 104$ recycled mass $X_{\mathrm{tag}=2}$: `5.63e-5` to `0.9592` (`17,034x`, `CV = 1.14`):
-    - $\Delta B_f \in [-1.5, +1.5]\,\mathrm{MeV}$ drives a `710x` swing (`0.00107` $\to$ `0.76057`).
-    - $P_{\beta df,\max} \in [0, 0.95]$ drives a `16,000x` suppression (`0.95921` $\to$ `0.00006`), quantifying the Mumpower+ 2018 (`arXiv:1802.04398v1`) $\beta$df wall.
-  - `Ru-Rh-Pd-Ag / Eu-Pt` ratio ($Z=44\text{–}47 / 63\text{–}78$): `0.00220` to `0.02328` (`10.6x`, `CV = 0.59`), shifting `7.7x` between `symmetric` (`0.003`), `asymmetric_shell` (`0.008`), and `broad_super_asym` (`0.023`).
-- **Robust (survive nuclear-input variations):**
-  - `Actinide / Eu-Pt`: `CV = 0.181` (`1.83x` span across all 15 runs).
-  - `Peak-2 / Peak-3` ($A=124\text{–}136 / 188\text{–}202$): `CV = 0.185` (`2.95x` span).
-  - Number-doubling factor: `CV = 0.185` (`4.87`–`5.38`, `<10%` across all 14 neutron-exhausted runs; only `c_beta = 0.3` stalls at `1.58` with `Yn_freeze = 0.691`).
-  - Lanthanide mass fraction $X_{\mathrm{La}}$ ($Z=57\text{–}71$): `CV = 0.188` (`0.260`–`0.301` across all 14 neutron-exhausted runs).
-  - **Theorem 1 saturation confirmed inside the network:** multiplying $Z \geq 104$ fission rates by `1,000x` ($c_H \in \{0.1, 1, 10, 100\}$) shifts $X_{\mathrm{tag}=2}$ by `< 0.5%` (`0.19023` $\to$ `0.18929`).
+| Observable | Min | Max | Max/Min | CV | Status |
+|---|---:|---:|---:|---:|---|
+| `max_X_Zge104` | `1.10e-17` | `1.83e-7` | `1.66e10x` | `2.356` | Fragile |
+| `X_tag2_final` | `1.54e-13` | `4.22e-5` | `2.74e8x` | `2.785` | Fragile |
+| `phi_high_total` | `5.60e-16` | `1.53e-7` | `2.73e8x` | `2.783` | Fragile |
+| `Ru-Rh-Pd-Ag / Eu-Pt` | `9.38e-5` | `0.1015` | `1,082x` | `0.435` | Fragile (`FRLDM2020`: `0.0330` vs `KT75`: `0.0066` vs `Sym`: `0.0000`) |
+| `Actinide / Eu-Pt` | `0.0239` | `0.1123` | `4.70x` | `0.260` | **Downgraded** to moderate sensitivity (vs `1.83x` in surrogate!) |
+| `X_La_total` ($Z=57\text{–}71$) | `0.0980` | `0.2392` | `2.44x` | `0.172` | Moderate (drops `2x` under symmetric yields) |
+| `Peak-2 / Peak-3` | `0.494` | `1.006` | `2.04x` | `0.211` | Moderate |
+| **`X_EuPt_total`** ($Z=63\text{–}78$) | `0.335` | `0.536` | **`1.60x`** | **`0.101`** | **Surviving** |
+| **`doubling_1s`** | `4.074` | `5.698` | **`1.40x`** | **`0.090`** | **Surviving** |
+| **`phi_low_total`** ($Z_p \leq 103$) | `4.981e-3` | `5.385e-3` | **`1.08x`** | **`0.015`** | **Surviving** |
+
+Individual input-model swaps vs `rosswog2012_base` (`phi_H = 6.213e-10`): `nf_x0p01` (`+246x`, `1.527e-7`), `nf_x100` (`1.11M x` lower, `5.596e-16`), `sf_x0p01` (`+32.1x`, `1.992e-8`), `sf_x100` (`459x` lower, `1.352e-12`), `bdf_off` (`+31.2x`, `1.940e-8`), `bdf_pa05` (`30,700x` lower, `2.024e-14`), `Marketin 2016` (`202x` lower, `3.083e-12`), `no_heat` (`+1.84x`, `1.145e-9`), `KT75` (`0.92x`, `5.718e-10`), `Symmetric` (`0.26x`, `1.605e-10`).
+
+---
+
+## 4b. Synthetic Control Benchmark (`src/rprocess_fission_solver.cpp`, Point-1 Bug Fix Verified)
+
+We retain the original reduced charge-resolved benchmark ($Z = 26\text{–}118$, 23 runs) strictly as a **synthetic control benchmark** isolating Theorems 1–3, **with the revision-1 Point-1 bug fixed**: `shn_off` now disables post-freeze-out $Z \geq 104$ SF (`f_sf = cfg.shn_fiss_enabled ? 1.0 : 0.0`, asserting `phi_high_total = phi_high_post_sf = X_tag2_final = 0.0` identically across all 3 `shn_off` runs; surviving $Z \geq 104$ nuclei follow the alpha-decay chain instead).
+
+Across all 23 runs: maximum dynamical baryon error `<= 1.11e-14`, final decayed baryon error `<= 1.11e-14`, and fission-kernel charge error `<= 7.11e-14`.
+
+### Synthetic Control Benchmark: Corrected Tagged-Flow vs True-OFF
+
+| Trajectory ($Y_e$) | $\Phi_{Z\geq 104}$ (ON / OFF) | $\Phi_{Z\geq 104}^{\mathrm{post}}$ (OFF) | $X_{\mathrm{tag}=2}^{\mathrm{final}}$ (ON / OFF) | Doubling (ON / OFF) | $L^1$ ON$-$OFF | $L^1$ Bias | $\Delta X_{\mathrm{Eu\text{--}Pt}}^{\mathrm{ON-OFF}}$ (`tag2`) | $\Delta X_{\mathrm{Ru\text{--}Ag}}^{\mathrm{ON-OFF}}$ (`tag2`) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `cold_tidal` (`0.03`) | `3.536e-4` / `0` | `0` | `0.18973` / `0` | `5.322` / `5.012` | `0.18690` | `0.15251` | **`+0.06491`** (`+0.09800`) | `+0.000378` (`+0.000621`) |
+| `mid_dynamical` (`0.07`) | `2.319e-4` / `0` | `0` | `0.09450` / `0` | `2.263` / `2.179` | `0.12086` | `0.07030` | `+0.04599` (`+0.05065`) | `+0.000182` (`+0.000287`) |
+| `disk_wind` (`0.15`) | `7.090e-6` / `0` | `0` | `0.00220` / `0` | `1.057` / `1.056` | `0.00353` | `0.00170` | `+0.00125` (`+0.00128`) | `-3.54e-7` (`+2.06e-7`) |
+
+**Correction / retraction of prior claim:** Fixing the leaked post-freeze-out $Z \geq 104$ SF in `shn_off` reproduces the reviewer's check exactly: `cold_tidal` $\Delta X_{\mathrm{Eu\text{--}Pt}}^{\mathrm{ON-OFF}}$ shifts from the erroneous `-0.01251` to **`+0.06491`** (tagged: `+0.09800`, ratio `1.51x`). We **retract** the prior Eu–Pt sign-flip claim in the synthetic benchmark; the remaining ON/OFF discrepancy (`L1_bias = 0.15251` in `cold_tidal`, `1.643x` ratio on `Ru-Rh-Pd-Ag`, and sign disagreement on `disk_wind` `Ru-Rh-Pd-Ag`: `-3.54e-7` vs `+2.06e-7`) reflects genuine neutron-economy feedback and alpha-decay redistribution.
+
+### Synthetic Control Sensitivity (`cold_tidal`, 15 ON runs)
+
+Unchanged from the initial submission (only `shn_off` was modified): `X_Zge104_freeze` (`59` decades, `CV=3.72`), `phi_high_total` (`35,796x`, `CV=1.53`), `X_tag2_final` (`17,034x`, `CV=1.14`: `710x` across $\Delta B_f \in [-1.5, +1.5]\,\mathrm{MeV}$ and `16,000x` across $P_{\beta df,\max} \in [0, 0.95]$), `Ru-Rh-Pd-Ag / Eu-Pt` (`10.6x`, `CV=0.59`), `Actinide / Eu-Pt` (`CV=0.181`, `1.83x`), `Peak-2 / Peak-3` (`CV=0.185`, `2.95x`), `doubling_factor` (`CV=0.185`), `X_La_total` (`CV=0.188`), and `cH` saturation (`0.19023` $\to$ `0.18929`). Contrast with Section 4 above shows why published inputs are essential: `Actinide / Eu-Pt` is substantially more sensitive (`4.70x`) and `phi_H` drops by $\sim 10^6\times$ under realistic $Z \leq 103$ $(n,f)$/$\beta$df/SF barriers.
 
 ---
 
@@ -135,13 +177,15 @@ Audited read-only via `src/audit_legacy.py` (compact path-free summary in `data/
 
 ## 6. Dynamic Primary-Source Audit (`checked_by_calculation` vs `manual_reading_only`)
 
-Stored in `data/primary_audit.json` (zero hardcoded `verified`/`confirmed`/`passed`/`ok` keys; `11` calculated checks, **`2` programmatically flagged**, plus `10` manual reading entries covering 17 verified arXiv PDFs and 4 Crossref-verified DOIs):
+Stored in `data/primary_audit.json` (zero hardcoded `verified`/`confirmed`/`passed`/`ok` keys; `15` calculated checks, **`4` programmatically flagged**, plus `16` manual reading entries covering 17 verified arXiv PDFs, 4 Crossref-verified DOIs, and all staged WinNet/FRLDM2015 nuclear-input and BNSM-trajectory references):
 - **Flagged `CALC-05` — Superheavy yield coverage gap in BSkG3 II:** `arXiv:2612.36875v1` (TDGCM `FELIX` post-neutron fission yields) covers $90 \leq Z \leq 110$, stopping short of Part I's $Z = 118$ (`arXiv:2611.34413v1`); only `7/21 = 0.3333` of its charge range covers $Z \geq 104$, leaving $Z = 111\text{–}118$ uncovered.
 - **Flagged `CALC-06` — Catalogue staleness:** `arXiv:2612.36875v1` was submitted on **22 Dec 2026**, **`21` days after** PC-2007's card date (`checked: 2026-12-01`).
-- Unflagged calculated checks verify: NuDat SF partition `57+50=107` GS + `6+23=29` isomers `= 136` (`2508.16240v1`), $\log_{10}(5.3\times 10^3) = 3.7243 < 4.0$ (`2508.16240v1`), `0.631` vs `0.63 MeV` rounding (`2611.34413v1` vs `2604.25418v1`), `39` element chains and `6600/3300 = 2.0` PES/nucleus (`2604.25418v1`), `12` even-even chains `104 <= Z <= 126` (`2603.10361v1`), `110 + 150 = 260` mass lower edge and `63..78` vs `64..78` `[Eu/Fe]` reference nuance (`2312.06844v1`), $\tau(^{254}\mathrm{Cf})/\tau(^{256}\mathrm{Cf}) = 7082.93\times$ (`1806.09724v1`), `A_L + A_H = 104 + 170 = 274` distinct from $Z \geq 104$ (`2612.36875v1`), and $k_{\max}(0.01)/k_{\max}(0.05) = 3.5649 \approx 3.56\times$.
+- **Flagged `CALC-14` — Public library upper-$Z$ boundary:** `winvne_v2.0.dat` stops at $Z = 112$ (Panov 2010 and Möller 2019 at $Z = 111$; Marketin 2016 at $Z = 110$), leaving $Z = 113\text{–}118$ absent from standard public rate libraries (though Section 4 measures $Z_p = 111\text{–}112$ flux $\leq 8.15\times 10^{-15}$).
+- **Flagged `CALC-15` — `pa05` $\beta$df upper-$Z$ boundary:** Panov et al. (2005) `fiss_bdf_pa05.tsv` stops at $Z = 100$ (zero $Z_p \geq 104$ $\beta$df entries vs 387 in `mp22`).
+- Unflagged calculated checks verify: NuDat SF partition `57+50=107` GS + `6+23=29` isomers `= 136` (`2508.16240v1`), $\log_{10}(5.3\times 10^3) = 3.7243 < 4.0$ (`2508.16240v1`), `0.631` vs `0.63 MeV` rounding (`2611.34413v1` vs `2604.25418v1`), `39` element chains and `6600/3300 = 2.0` PES/nucleus (`2604.25418v1`), `12` even-even chains `104 <= Z <= 126` (`2603.10361v1`), `110 + 150 = 260` mass lower edge and `63..78` vs `64..78` `[Eu/Fe]` reference nuance (`2312.06844v1`), $\tau(^{254}\mathrm{Cf})/\tau(^{256}\mathrm{Cf}) = 7082.93\times$ (`1806.09724v1`), `A_L + A_H = 104 + 170 = 274` distinct from $Z \geq 104$ (`2612.36875v1`), $k_{\max}(0.01)/k_{\max}(0.05) = 3.5649 \approx 3.56\times$, `Khuyagbaatar (2020)` $^{254}\mathrm{Cf}$ SF half-life ratio `1.002x` vs `60.5 d`, and `Mumpower et al. (2022)` $P_{\beta df}(^{299}\mathrm{Lr}) = 0.982$ ($Z_p = 104$).
 
 ---
 
 ## 7. Honest Limitations
 
-This submission is strictly a **partial result**. It does not compute a full 8,000-nuclide microscopic SkyNet/PRISM/WinNet network coupled to 3D GR$\nu$RMHD BNSM trajectories, nor does it resolve experimental dripline fission barriers or yields above $Z = 104$. All numbers from Section 4 belong to a transparent, explicitly parameterized benchmark model designed to isolate exact structural mechanisms (tagged flow vs ON/OFF bias, neutron-budget ceiling, barrier-wall and $\beta$df walls, and yield-kernel degeneracy) that govern any full-scale network.
+This submission is strictly a **partial result**. While Section 4 now evaluates a full **7,613-nuclide** ($Z = 15\text{–}112$) single-zone tagged-flow network using published nuclear-data tables (REACLIB, Möller 2019, Marketin 2016, Panov 2005/2010, Khuyagbaatar 2020 + FRLDM2015, Mumpower 2020/2022, Kodama–Takahashi 1975, Dong–Ren 2005) and four published BNSM ejecta trajectories (Korobkin/Rosswog 2012, Wu 2016, Bovard 2017), it still uses a simplified single-zone EOS/self-heating model (without full neutrino-transport weak evolution after $T_9 = 5\,\mathrm{GK}$, screening, or 3D multi-tracer mass weighting) and stops at public table limit $Z = 112$. Section 4b is retained explicitly as a synthetic control benchmark with the Point-1 OFF-control bug corrected. Full resolution of PC-2007 still requires dripline-accurate barriers/yields/$\beta$df rates beyond laboratory measurements coupled to full multi-tracer GR$\nu$RMHD merger simulations.
